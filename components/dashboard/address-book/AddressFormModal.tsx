@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { AlertCircle, ChevronDown, Loader2, MapPin, X } from "lucide-react";
+import { AlertCircle, Loader2, MapPin, X } from "lucide-react";
+import { CustomSelect, CustomSelectOption } from "@/components/ui/custom-select";
 import {
     ADMIN_ADDRESS_TYPES,
     TAddressTreeNode,
@@ -91,6 +92,22 @@ const AddressFormDialogInner = ({
         });
     }, [treeNodes, mode, addressType]);
 
+    const customParentOptions: CustomSelectOption[] = useMemo(
+        () => [
+            {
+                value: "",
+                label: isBn ? "কোনো প্যারেন্ট নেই (শীর্ষ স্তর / Root)" : "None (Top-Level Root)",
+            },
+            ...parentOptions.map((opt) => ({
+                value: opt._id,
+                label: opt.address,
+                badge: opt.addressType,
+                description: opt.lineage !== opt.address ? opt.lineage : undefined,
+            })),
+        ],
+        [parentOptions, isBn]
+    );
+
     const isEdit = mode.kind === "edit";
     const suggestedParentType = ADDRESS_LEVEL_CONFIG[addressType]?.suggestedParent;
 
@@ -147,10 +164,10 @@ const AddressFormDialogInner = ({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="address-modal-title"
-                className="relative z-10 w-full max-w-lg rounded-3xl bg-background border border-border shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150"
+                className="relative z-10 w-full max-w-lg rounded-3xl bg-background border border-border shadow-2xl overflow-visible animate-in zoom-in-95 duration-150"
             >
                 {/* Modal Header */}
-                <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-3 bg-surface/60">
+                <div className="px-6 py-4 border-b border-border flex items-center justify-between gap-3 bg-surface/60 rounded-t-3xl">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <div className="size-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
                             <MapPin className="size-4.5" />
@@ -281,24 +298,16 @@ const AddressFormDialogInner = ({
                                 </span>
                             )}
                         </label>
-                        <div className="relative">
-                            <select
-                                id="parent-address-select"
-                                value={upperLevelId}
-                                onChange={(e) => setUpperLevelId(e.target.value)}
-                                className="w-full h-11 pl-3.5 pr-9 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs sm:text-sm font-semibold text-foreground appearance-none cursor-pointer"
-                            >
-                                <option value="" className="bg-popover text-popover-foreground">
-                                    {isBn ? "কোনো প্যারেন্ট নেই (শীর্ষ স্তর / Root)" : "None (Top-Level Root)"}
-                                </option>
-                                {parentOptions.map((opt) => (
-                                    <option key={opt._id} value={opt._id} className="bg-popover text-popover-foreground">
-                                        [{opt.addressType}] {opt.lineage}
-                                    </option>
-                                ))}
-                            </select>
-                            <ChevronDown className="size-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                        </div>
+                        <CustomSelect
+                            id="parent-address-select"
+                            searchable
+                            placement="top"
+                            searchPlaceholder={isBn ? "প্যারেন্ট খুঁজুন..." : "Search parent location..."}
+                            value={upperLevelId}
+                            onChange={setUpperLevelId}
+                            options={customParentOptions}
+                            buttonClassName="h-11 text-xs sm:text-sm"
+                        />
                     </div>
 
                     {/* Footer Buttons */}
