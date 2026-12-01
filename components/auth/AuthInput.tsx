@@ -23,15 +23,15 @@ export const AuthInput = React.forwardRef<HTMLInputElement, AuthInputProps>(({ l
 
     return (
         <div className="space-y-1.5 w-full">
-            {/* Header Row: Label & Upper Error or RightElement */}
-            <div className="flex items-center justify-between min-h-6">
+            {/* Header Row: Label & Absolute Upper Error or RightElement */}
+            <div className="relative flex items-center justify-between min-h-6">
                 <label htmlFor={inputId} className="block text-xs font-semibold text-foreground tracking-wide">
                     {label} {required && <span className="text-destructive">*</span>}
                 </label>
 
-                {/* Upper side custom error badge with downward pointer arrow */}
+                {/* Upper side custom error badge with downward pointer arrow (absolute so label & layout stay intact) */}
                 {error && (!isRightError || rightElement) && (
-                    <div role="alert" className="relative inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-destructive text-white text-xs font-semibold shadow-sm animate-in fade-in slide-in-from-bottom-1 duration-150 select-none">
+                    <div role="alert" className="absolute right-0 bottom-0 z-20 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-destructive text-white text-xs font-semibold shadow-sm animate-in fade-in slide-in-from-bottom-1 duration-150 select-none whitespace-nowrap pointer-events-none">
                         <AlertCircle className="size-3.5 shrink-0" />
                         <span>{error}</span>
                         {/* Downward triangle arrow pointing to input */}

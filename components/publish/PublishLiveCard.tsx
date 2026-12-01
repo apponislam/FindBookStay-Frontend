@@ -77,6 +77,7 @@ export const PublishLiveCard = ({ data, completenessScore = 75 }: PublishLiveCar
                             src={data.coverImage}
                             alt={data.title || defaultTitle}
                             fill
+                            unoptimized
                             className="object-cover group-hover:scale-105 transition-transform duration-500"
                             sizes="(max-width: 768px) 100vw, 400px"
                             priority
