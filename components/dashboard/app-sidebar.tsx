@@ -29,6 +29,11 @@ const ADMIN_MAIN: NavItem[] = [
 
 const ADMIN_INVENTORY: NavItem[] = [
     {
+        title: "All Homes",
+        url: "/dashboard/all-homes",
+        icon: Building,
+    },
+    {
         title: "Rental Properties",
         url: "/dashboard/rentals",
         icon: Building,
