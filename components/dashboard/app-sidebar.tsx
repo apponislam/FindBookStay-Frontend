@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { History } from "lucide-react";
+import { HelpCircle, History } from "lucide-react";
 import { Activity, BarChart3, Building, Calendar, DollarSign, Home, Hotel, LogOut, MapPin, Settings, ShieldCheck, Sparkles, Star, Users } from "@/components/Icons";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "@/components/ui/sidebar";
 
@@ -88,6 +88,11 @@ const ADMIN_SYSTEM: NavItem[] = [
         title: "Activity Logs",
         url: "/dashboard/activity-logs",
         icon: History,
+    },
+    {
+        title: "FAQs & Help",
+        url: "/dashboard/faqs",
+        icon: HelpCircle,
     },
     {
         title: "Platform Settings",
