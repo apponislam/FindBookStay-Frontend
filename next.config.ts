@@ -6,6 +6,9 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
     /* config options here */
     allowedDevOrigins: ['findbookstay.apponislam.top'],
+    experimental: {
+        globalNotFound: true,
+    },
     images: {
         dangerouslyAllowLocalIP: true,
         remotePatterns: [
