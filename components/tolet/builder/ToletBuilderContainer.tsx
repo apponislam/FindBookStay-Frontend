@@ -2,15 +2,16 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useLocale } from "@/hooks/useLocale";
+import { LanguageSwitch } from "@/components/header/LanguageSwitch";
 import {
     INITIAL_TOLET_DATA,
     ToletNoticeData,
-    ThemePreset,
 } from "../toletData";
 import { ToletFormEditor } from "./ToletFormEditor";
 import { ToletNoticePreview } from "./ToletNoticePreview";
-import { ToletThemeSelector } from "./ToletThemeSelector";
 import {
     Printer,
     Sparkles,
@@ -18,16 +19,31 @@ import {
     RotateCcw,
     Eye,
     Edit3,
-    PlusCircle,
-    Share2,
+    ZoomIn,
+    ZoomOut,
+    Maximize2,
     Check,
+    Share2,
+    FileText,
+    RotateCw,
 } from "lucide-react";
 
 export const ToletBuilderContainer = () => {
-    const { isBn, locale } = useLocale();
-    const [noticeData, setNoticeData] = useState<ToletNoticeData>(INITIAL_TOLET_DATA);
+    const t = useTranslations("ToletBuilder");
+    const { locale } = useLocale();
+    const [noticeData, setNoticeData] = useState<ToletNoticeData>(() => ({
+        ...INITIAL_TOLET_DATA,
+        language: locale === "bn" ? "bn" : "en",
+    }));
     const [activeMobileTab, setActiveMobileTab] = useState<"edit" | "preview">("edit");
+    const [zoomScale, setZoomScale] = useState<number>(0.85);
     const [copiedShare, setCopiedShare] = useState(false);
+
+    // Dynamic notice data synced with active next-intl route locale
+    const effectiveNoticeData: ToletNoticeData = {
+        ...noticeData,
+        language: locale === "bn" ? "bn" : "en",
+    };
 
     // Update field helper
     const handleUpdateField = <K extends keyof ToletNoticeData>(
@@ -40,24 +56,25 @@ export const ToletBuilderContainer = () => {
         }));
     };
 
-    // Quick Presets
+    // Quick Presets matching authentic demos
     const applyFamilyPreset = () => {
         setNoticeData((prev) => ({
             ...prev,
             tenantType: "family",
-            propertyType: "apartment",
             bedrooms: 3,
             bathrooms: 3,
             balconies: 2,
             hasDrawingDining: true,
             hasLift: true,
             hasGenerator: true,
-            hasParking: true,
             gasType: "pipeline",
-            titleEn: "TO-LET (FAMILY FLAT)",
-            titleBn: "টু-লেট (ফ্যামিলি বাসা)",
-            customNoteEn: "Luxurious, well-lit apartment with continuous water & high security.",
-            customNoteBn: "পর্যাপ্ত আলো-বাতাসপূর্ণ মনোরম পরিবেশ, সার্বক্ষণিক পানি ও নিজস্ব দারোয়ান।",
+            hasParking: true,
+            titleEn: "TO-LET",
+            titleBn: "TO-LET",
+            monthBn: "১লা জানুয়ারি",
+            monthEn: "1st January",
+            customNoteBn: "পর্যাপ্ত আলো-বাতাসপূর্ণ মনোরম পরিবেশ ও সার্বক্ষণিক পানির সুব্যবস্থা।",
+            customNoteEn: "Airy sunny flat with continuous 24/7 water supply & dedicated security.",
         }));
     };
 
@@ -65,47 +82,47 @@ export const ToletBuilderContainer = () => {
         setNoticeData((prev) => ({
             ...prev,
             tenantType: "bachelor",
-            propertyType: "bachelor_seat",
             bedrooms: 1,
             bathrooms: 1,
             balconies: 1,
             hasDrawingDining: false,
             hasLift: false,
             hasGenerator: true,
-            hasParking: false,
             gasType: "cylinder",
             rentAmount: "4,500",
             rentAmountBn: "৪,৫০০",
-            serviceCharge: "500 (Including wifi & maid)",
-            serviceChargeBn: "৫০০ (ওয়াইফাই ও কাজের খালা সহ)",
-            titleEn: "TO-LET (BACHELOR SEAT/ROOM)",
-            titleBn: "টু-লেট (ব্যাচেলর সিট/রুম)",
-            customNoteEn: "Calm study environment with high-speed WiFi, meal facility available.",
-            customNoteBn: "পড়াশোনার নিরিবিলি শান্ত পরিবেশ, হাই-স্পিড ওয়াইফাই ও মিল সিস্টেম বিদ্যমান।",
+            serviceCharge: "500",
+            serviceChargeBn: "৫০০",
+            titleEn: "SUB-LET",
+            titleBn: "SUB-LET",
+            monthBn: "১লা জানুয়ারি",
+            monthEn: "1st January",
+            customNoteBn: "পড়াশোনার নিরিবিলি শান্ত পরিবেশ, হাই-স্পিড ওয়াইফাই সুবিধা বিদ্যমান।",
+            customNoteEn: "Quiet study atmosphere with high-speed WiFi and meal facilities.",
         }));
     };
 
     const applySubletPreset = () => {
         setNoticeData((prev) => ({
             ...prev,
-            tenantType: "sublet",
-            propertyType: "sublet_room",
+            tenantType: "female",
             bedrooms: 1,
             bathrooms: 1,
             balconies: 1,
             hasDrawingDining: false,
             hasLift: true,
             hasGenerator: true,
-            hasParking: false,
             gasType: "pipeline",
             rentAmount: "9,000",
             rentAmountBn: "৯,০০০",
-            serviceCharge: "1,000 (All utility included)",
-            serviceChargeBn: "১,০০০ (সব ইউটিলিটি বিল সহ)",
-            titleEn: "TO-LET (SUBLET MASTER BED)",
-            titleBn: "টু-লেট (সাবলেট মাস্টার বেড)",
-            customNoteEn: "Attached bath & private balcony with kitchen sharing for small family/female.",
-            customNoteBn: "সংযুক্ত বাথরুম ও বারান্দাসহ রান্নাঘর শেয়ারিং, ছোট ফ্যামিলি বা কর্মজীবী নারীর উপযোগী।",
+            serviceCharge: "1,000",
+            serviceChargeBn: "১,০০০",
+            titleEn: "ফ্ল্যাট ভাড়া",
+            titleBn: "ফ্ল্যাট ভাড়া",
+            monthBn: "১লা জানুয়ারি",
+            monthEn: "1st January",
+            customNoteBn: "সংযুক্ত বাথরুম ও বারান্দাসহ রান্নাঘর শেয়ারিং, কর্মজীবী নারী বা ছাত্রীর জন্য উপযোগী।",
+            customNoteEn: "Attached bath & private balcony with kitchen sharing for working women or female students.",
         }));
     };
 
@@ -130,100 +147,151 @@ export const ToletBuilderContainer = () => {
     };
 
     return (
-        <div className="w-full min-h-screen bg-muted/20 dark:bg-background/80 pb-16">
-            {/* Top Sticky Toolbar */}
-            <header className="sticky top-0 z-30 bg-background/95 backdrop-blur-md border-b border-border shadow-xs print:hidden">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
-                    {/* Back / Title */}
-                    <div className="flex items-center gap-3 min-w-0">
-                        <Link
-                            href={`/${locale}/tolet`}
-                            className="size-9 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
-                            title={isBn ? "টু-লেট হাবে ফিরুন" : "Back to Tolet Hub"}
+        <div className="w-full h-screen flex flex-col bg-background overflow-hidden select-none">
+            {/* Top Studio Header Bar */}
+            <header className="h-16 w-full border-b border-border bg-card px-4 sm:px-6 flex items-center justify-between gap-3 shrink-0 z-30 print:hidden">
+                {/* Left: Back Link & Document Title */}
+                <div className="flex items-center gap-3 min-w-0">
+                    <Link
+                        href={`/${locale}/tolet`}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer shrink-0"
+                        title={t("back")}
+                    >
+                        <ArrowLeft className="size-4" />
+                        <span className="hidden sm:inline">{t("back")}</span>
+                    </Link>
+
+                    {/* Official Brand Logo Tile */}
+                    <Link href={`/${locale}`} className="size-9 rounded-xl border border-border/70 flex items-center justify-center p-1 hover:border-primary/50 transition-colors shrink-0">
+                        <Image
+                            src="/findbookstay-icon.png"
+                            alt="FindBookStay"
+                            width={32}
+                            height={32}
+                            className="size-full object-contain"
+                            priority
+                        />
+                    </Link>
+
+                    {/* Document Title */}
+                    <div className="truncate hidden sm:block">
+                        <h1 className="text-sm font-extrabold text-foreground truncate flex items-center gap-2">
+                            <span>{t("title")}</span>
+                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
+                                {noticeData.orientation === "landscape" ? `${t("landscape")} (${t("rotated")})` : t("portrait")}
+                            </span>
+                        </h1>
+                    </div>
+                </div>
+
+                {/* Center: Orientation, Language & Zoom Controls */}
+                <div className="flex items-center gap-2">
+                    {/* Orientation Switcher: Portrait vs Landscape (Rotated) */}
+                    <div className="flex items-center bg-muted/80 p-0.5 rounded-xl border border-border">
+                        <button
+                            type="button"
+                            onClick={() => handleUpdateField("orientation", "portrait")}
+                            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                                noticeData.orientation === "portrait"
+                                    ? "bg-background text-foreground shadow-xs font-black"
+                                    : "text-muted-foreground hover:text-foreground"
+                            }`}
+                            title={`A4 ${t("portrait")}`}
                         >
-                            <ArrowLeft className="size-4.5" />
-                        </Link>
-                        <div className="truncate">
-                            <h1 className="text-sm sm:text-base font-extrabold text-foreground truncate flex items-center gap-2">
-                                <span>{isBn ? "টু-লেট নোটিস বিল্ডার" : "To-Let Notice Builder"}</span>
-                                <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold bg-primary/10 text-primary border border-primary/20">
-                                    {isBn ? "প্রিন্ট রেডি A4" : "Print Ready A4"}
-                                </span>
-                            </h1>
-                            <p className="text-[11px] text-muted-foreground truncate hidden sm:block">
-                                {isBn
-                                    ? "সহজেই বাসা ভাড়ার নোটিস তৈরি ও প্রিন্ট করুন — ১০০% ফ্রি"
-                                    : "Create, customize, and print rental notices in minutes — 100% Free"}
-                            </p>
-                        </div>
+                            <FileText className="size-3.5" />
+                            <span className="hidden md:inline">{t("portrait")}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleUpdateField("orientation", "landscape")}
+                            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                                noticeData.orientation === "landscape"
+                                    ? "bg-background text-foreground shadow-xs font-black"
+                                    : "text-muted-foreground hover:text-foreground"
+                            }`}
+                            title={`A4 ${t("landscape")} (${t("rotated")})`}
+                        >
+                            <RotateCw className="size-3.5" />
+                            <span className="hidden md:inline">{t("landscape")}</span>
+                        </button>
                     </div>
 
-                    {/* Action Buttons */}
-                    <div className="flex items-center gap-2 shrink-0">
-                        {/* Notice Language Switcher */}
-                        <div className="flex items-center bg-muted/70 p-0.5 rounded-xl border border-border/80">
-                            <button
-                                type="button"
-                                onClick={() => handleUpdateField("language", "bn")}
-                                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                                    noticeData.language === "bn"
-                                        ? "bg-background text-foreground shadow-2xs"
-                                        : "text-muted-foreground hover:text-foreground"
-                                }`}
-                            >
-                                বাংলা
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => handleUpdateField("language", "en")}
-                                className={`px-2.5 py-1 text-xs font-bold rounded-lg transition-all cursor-pointer ${
-                                    noticeData.language === "en"
-                                        ? "bg-background text-foreground shadow-2xs"
-                                        : "text-muted-foreground hover:text-foreground"
-                                }`}
-                            >
-                                English
-                            </button>
-                        </div>
+                    {/* Real Next-Intl Language Switcher */}
+                    <div className="hidden sm:block">
+                        <LanguageSwitch variant="pills" />
+                    </div>
 
-                        {/* Reset Button */}
+                    {/* Zoom Controls */}
+                    <div className="hidden lg:flex items-center bg-muted/80 p-0.5 rounded-xl border border-border text-xs">
                         <button
                             type="button"
-                            onClick={() => setNoticeData(INITIAL_TOLET_DATA)}
-                            className="size-9 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                            title={isBn ? "তথ্য রিসেট করুন" : "Reset Form"}
+                            onClick={() => setZoomScale((prev) => Math.max(0.4, Number((prev - 0.1).toFixed(2))))}
+                            className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/80 transition-colors cursor-pointer"
+                            title={t("zoom")}
                         >
-                            <RotateCcw className="size-4" />
+                            <ZoomOut className="size-3.5" />
                         </button>
-
-                        {/* Share Link Button */}
+                        <span className="px-2 font-mono font-bold text-[11px] text-foreground min-w-10 text-center">
+                            {Math.round(zoomScale * 100)}%
+                        </span>
                         <button
                             type="button"
-                            onClick={handleShare}
-                            className="size-9 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
-                            title={isBn ? "বিল্ডার লিঙ্ক কপি করুন" : "Share Builder Link"}
+                            onClick={() => setZoomScale((prev) => Math.min(1.4, Number((prev + 0.1).toFixed(2))))}
+                            className="size-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-background/80 transition-colors cursor-pointer"
+                            title={t("zoom")}
                         >
-                            {copiedShare ? (
-                                <Check className="size-4 text-emerald-500" />
-                            ) : (
-                                <Share2 className="size-4" />
-                            )}
+                            <ZoomIn className="size-3.5" />
                         </button>
-
-                        {/* Direct Print A4 Poster Button */}
                         <button
                             type="button"
-                            onClick={handlePrint}
-                            className="inline-flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-bold shadow-md shadow-primary/20 hover:bg-primary/95 hover:scale-102 active:scale-98 transition-all cursor-pointer"
+                            onClick={() => setZoomScale(noticeData.orientation === "landscape" ? 0.75 : 0.85)}
+                            className="px-2 py-1 rounded-lg text-[10px] font-bold text-muted-foreground hover:text-foreground hover:bg-background/80 transition-colors cursor-pointer"
+                            title={t("fit")}
                         >
-                            <Printer className="size-4" />
-                            <span>{isBn ? "A4 প্রিন্ট করুন" : "Print A4 Poster"}</span>
+                            <Maximize2 className="size-3" />
                         </button>
                     </div>
                 </div>
 
-                {/* Mobile Tab Switcher (Visible strictly on mobile screens < lg) */}
-                <div className="lg:hidden flex border-t border-border bg-background px-4 py-1.5 gap-2">
+                {/* Right: Actions */}
+                <div className="flex items-center gap-2">
+                    <button
+                        type="button"
+                        onClick={() => setNoticeData(INITIAL_TOLET_DATA)}
+                        className="size-9 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        title={t("reset")}
+                    >
+                        <RotateCcw className="size-4" />
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleShare}
+                        className="size-9 rounded-xl border border-border flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        title={t("share")}
+                    >
+                        {copiedShare ? (
+                            <Check className="size-4 text-emerald-500" />
+                        ) : (
+                            <Share2 className="size-4" />
+                        )}
+                    </button>
+
+                    {/* Primary Print / Save as PDF Button */}
+                    <button
+                        type="button"
+                        onClick={handlePrint}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/25 active:scale-98 transition-all cursor-pointer"
+                    >
+                        <Printer className="size-4" />
+                        <span>{t("printA4")}</span>
+                    </button>
+                </div>
+            </header>
+
+            {/* Mobile View Toggle Switcher */}
+            <div className="lg:hidden flex items-center justify-between border-b border-border bg-card px-3 py-1.5 gap-2 shrink-0 print:hidden">
+                <div className="flex-1 flex gap-1.5">
                     <button
                         type="button"
                         onClick={() => setActiveMobileTab("edit")}
@@ -234,7 +302,7 @@ export const ToletBuilderContainer = () => {
                         }`}
                     >
                         <Edit3 className="size-3.5" />
-                        <span>{isBn ? "তথ্য পূরণ (এডিটর)" : "Fill Details"}</span>
+                        <span>{t("fillDetails")}</span>
                     </button>
                     <button
                         type="button"
@@ -246,103 +314,77 @@ export const ToletBuilderContainer = () => {
                         }`}
                     >
                         <Eye className="size-3.5" />
-                        <span>{isBn ? "লাইভ নোটিস প্রিভিউ" : "Live Preview"}</span>
+                        <span>{t("preview")}</span>
                     </button>
                 </div>
-            </header>
-
-            {/* Quick Template Presets Bar */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-5 pb-3 print:hidden">
-                <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-muted-foreground flex items-center gap-1 mr-1">
-                        <Sparkles className="size-3.5 text-amber-500" />
-                        {isBn ? "দ্রুত প্রিসেট:" : "Quick Presets:"}
-                    </span>
-                    <button
-                        type="button"
-                        onClick={applyFamilyPreset}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-primary/5 hover:border-primary/40 border border-border transition-all cursor-pointer"
-                    >
-                        🏠 {isBn ? "ফ্যামিলি ফ্ল্যাট" : "Family Flat"}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={applyBachelorPreset}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-primary/5 hover:border-primary/40 border border-border transition-all cursor-pointer"
-                    >
-                        🎓 {isBn ? "ব্যাচেলর সিট/রুম" : "Bachelor Seat"}
-                    </button>
-                    <button
-                        type="button"
-                        onClick={applySubletPreset}
-                        className="px-3 py-1.5 rounded-lg text-xs font-medium bg-card hover:bg-primary/5 hover:border-primary/40 border border-border transition-all cursor-pointer"
-                    >
-                        🔑 {isBn ? "সাবলেট মাস্টার বেড" : "Sublet Room"}
-                    </button>
-
-                    <div className="ml-auto hidden sm:flex items-center gap-2">
-                        <Link
-                            href={`/${locale}/post-listing`}
-                            className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                        >
-                            <PlusCircle className="size-3.5" />
-                            {isBn
-                                ? "FindBookStay-তে ডিজিটাল লিস্টিং পোস্ট করুন"
-                                : "Also publish listing on FindBookStay"}
-                        </Link>
-                    </div>
+                <div className="shrink-0">
+                    <LanguageSwitch variant="pills" />
                 </div>
             </div>
 
-            {/* Main Builder Grid */}
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                    {/* Left Column: Form Editor & Controls */}
-                    <div
-                        className={`lg:col-span-6 xl:col-span-7 flex flex-col gap-6 print:hidden ${
-                            activeMobileTab === "preview" ? "hidden lg:flex" : "flex"
-                        }`}
-                    >
-                        {/* 1. Theme Selector Swatches */}
-                        <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs">
-                            <ToletThemeSelector
-                                currentTheme={noticeData.theme}
-                                onSelectTheme={(theme: ThemePreset) =>
-                                    handleUpdateField("theme", theme)
-                                }
-                                isBn={isBn}
-                            />
+            {/* Studio Workspace: Left Editor Sidebar + Right Canvas Workbench */}
+            <div className="flex-1 w-full flex flex-col lg:flex-row overflow-hidden relative">
+                {/* Left Panel: Form Editor Sidebar */}
+                <aside
+                    className={`w-full lg:w-[460px] xl:w-[500px] h-full overflow-y-auto bg-card border-r border-border p-5 space-y-5 shrink-0 print:hidden ${
+                        activeMobileTab === "preview" ? "hidden lg:block" : "block"
+                    }`}
+                >
+                    {/* Quick Demo Presets */}
+                    <div className="p-3.5 rounded-xl bg-muted/40 border border-border/80 space-y-2">
+                        <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
+                            <Sparkles className="size-3.5 text-amber-500" />
+                            <span>{t("presets")}</span>
+                        </span>
+                        <div className="grid grid-cols-3 gap-2">
+                            <button
+                                type="button"
+                                onClick={applyFamilyPreset}
+                                className="px-2.5 py-2 rounded-lg text-xs font-bold bg-background hover:bg-primary/5 hover:border-primary/50 border border-border transition-all cursor-pointer text-center"
+                            >
+                                {t("familyFlat")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={applyBachelorPreset}
+                                className="px-2.5 py-2 rounded-lg text-xs font-bold bg-background hover:bg-primary/5 hover:border-primary/50 border border-border transition-all cursor-pointer text-center"
+                            >
+                                {t("subletSeat")}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={applySubletPreset}
+                                className="px-2.5 py-2 rounded-lg text-xs font-bold bg-background hover:bg-primary/5 hover:border-primary/50 border border-border transition-all cursor-pointer text-center"
+                            >
+                                {t("flatRent")}
+                            </button>
                         </div>
+                    </div>
 
-                        {/* 2. Comprehensive Form Editor */}
-                        <ToletFormEditor
-                            data={noticeData}
-                            onChange={setNoticeData}
+                    {/* The Full Form Editor */}
+                    <ToletFormEditor
+                        data={noticeData}
+                        onChange={setNoticeData}
+                    />
+                </aside>
+
+                {/* Right Panel: Interactive Workbench Canvas */}
+                <main
+                    className={`flex-1 h-full overflow-auto bg-zinc-200/80 dark:bg-zinc-950 p-6 sm:p-12 flex items-center justify-center relative ${
+                        activeMobileTab === "edit" ? "hidden lg:flex" : "flex"
+                    }`}
+                >
+                    {/* Centered A4 Paper on Studio Workbench */}
+                    <div className="flex flex-col items-center">
+                        <ToletNoticePreview
+                            data={effectiveNoticeData}
+                            zoomScale={zoomScale}
                         />
                     </div>
-
-                    {/* Right Column: Sticky Live A4 Preview */}
-                    <div
-                        className={`lg:col-span-6 xl:col-span-5 lg:sticky lg:top-24 flex flex-col items-center gap-4 ${
-                            activeMobileTab === "edit" ? "hidden lg:flex" : "flex"
-                        }`}
-                    >
-                        {/* Live Preview Container */}
-                        <div className="w-full flex flex-col items-center">
-                            <div className="w-full flex items-center justify-between px-1 mb-2 text-xs font-bold text-muted-foreground print:hidden">
-                                <span className="flex items-center gap-1.5">
-                                    <span className="size-2 rounded-full bg-emerald-500 animate-pulse" />
-                                    {isBn ? "লাইভ রিয়েলটাইম প্রিভিউ" : "Live Real-Time Preview"}
-                                </span>
-                                <span>{isBn ? "স্ট্যান্ডার্ড A4 অনুপাত" : "Standard A4 Ratio"}</span>
-                            </div>
-
-                            {/* The Real Printable Poster */}
-                            <ToletNoticePreview data={noticeData} />
-                        </div>
-                    </div>
-                </div>
-            </main>
+                </main>
+            </div>
         </div>
     );
 };
+
+export default ToletBuilderContainer;

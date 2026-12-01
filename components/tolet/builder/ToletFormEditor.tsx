@@ -1,14 +1,20 @@
 "use client";
 
 import React from "react";
+import { useTranslations } from "next-intl";
 import {
-    Home,
+    FileText,
+    RotateCw,
+    Building2,
     MapPin,
     PhoneCall,
-    Sparkles,
+    QrCode,
+    Plus,
+    Minus,
 } from "lucide-react";
 import { ToletNoticeData, TenantType, GasType } from "../toletData";
 import { useLocale } from "@/hooks/useLocale";
+import { toBengaliDigits } from "@/lib/utils";
 
 interface ToletFormEditorProps {
     data: ToletNoticeData;
@@ -16,475 +22,484 @@ interface ToletFormEditorProps {
 }
 
 export const ToletFormEditor = ({ data, onChange }: ToletFormEditorProps) => {
+    const t = useTranslations("ToletBuilder");
     const { isBn } = useLocale();
 
     const updateField = <K extends keyof ToletNoticeData>(key: K, value: ToletNoticeData[K]) => {
         onChange((prev) => ({ ...prev, [key]: value }));
     };
 
-    const tenantOptions: { id: TenantType; bn: string; en: string }[] = [
-        { id: "family", bn: "ফ্যামিলি", en: "Family" },
-        { id: "bachelor", bn: "ব্যাচেলর", en: "Bachelor" },
-        { id: "female", bn: "ছাত্রী/মহিলা", en: "Female Only" },
-        { id: "sublet", bn: "সাবলেট", en: "Sublet" },
-        { id: "commercial", bn: "অফিস/বাণিজ্যিক", en: "Commercial" },
+    const tenantOptions: { id: TenantType; label: string }[] = [
+        { id: "family", label: t("forFamily") },
+        { id: "bachelor", label: t("forBachelor") },
+        { id: "female", label: t("forFemale") },
+        { id: "sublet", label: t("forSublet") },
+        { id: "commercial", label: t("forCommercial") },
     ];
 
-    const gasOptions: { id: GasType; bn: string; en: string }[] = [
-        { id: "pipeline", bn: "লাইনের গ্যাস", en: "Pipeline Gas" },
-        { id: "cylinder", bn: "সিলিন্ডার", en: "Cylinder" },
-        { id: "none", bn: "গ্যাস নেই", en: "None" },
+    const gasOptions: { id: GasType; label: string }[] = [
+        { id: "pipeline", label: t("titasGas") },
+        { id: "cylinder", label: t("cylinderGas") },
+        { id: "none", label: t("noGas") },
+    ];
+
+    const bannerTitles = [
+        { en: "TO-LET", bn: "TO-LET" },
+        { en: "SUB-LET", bn: "SUB-LET" },
+        { en: "FLAT RENT", bn: "ফ্ল্যাট ভাড়া" },
+        { en: "TO-LET", bn: "টু-লেট" },
+        { en: "BACHELOR SEAT", bn: "ব্যাচেলর সিট" },
     ];
 
     return (
-        <div className="space-y-6">
-            {/* 1. Language & Target Category */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-card border border-border shadow-xs space-y-4">
+        <div className="space-y-5">
+            {/* 1. Format, Orientation & Target Category */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                     <h3 className="text-sm font-black text-foreground flex items-center gap-2">
-                        <Home className="size-4 text-primary" />
-                        <span>{isBn ? "১. নোটিসের ধরণ ও ক্যাটাগরি" : "1. Notice Category & Language"}</span>
+                        <FileText className="size-4 text-primary" />
+                        <span>{t("sectionCategory")}</span>
                     </h3>
+                </div>
 
-                    {/* Notice Output Language Switcher */}
-                    <div className="flex items-center gap-1 p-1 rounded-xl bg-surface-secondary dark:bg-surface border border-border text-xs font-bold">
+                {/* Orientation Switcher (Portrait vs Landscape / Rotated) */}
+                <div className="space-y-1.5 pb-2 border-b border-border/60">
+                    <label className="text-xs font-bold text-muted-foreground flex items-center justify-between">
+                        <span>{t("orientation")}</span>
+                        <span className="text-[10px] text-primary font-bold">Standard A4</span>
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
                         <button
                             type="button"
-                            onClick={() => updateField("language", "bn")}
-                            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                                data.language === "bn"
-                                    ? "bg-primary text-primary-foreground font-black shadow-xs"
-                                    : "text-muted-foreground hover:text-foreground"
+                            onClick={() => updateField("orientation", "portrait")}
+                            className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                                data.orientation === "portrait"
+                                    ? "bg-primary/10 border-primary text-primary font-black shadow-xs"
+                                    : "bg-muted/40 border-border text-foreground hover:border-primary/40"
                             }`}
                         >
-                            বাংলা
+                            <FileText className="size-4.5 shrink-0" />
+                            <div>
+                                <span className="text-xs font-bold block">{t("portrait")} (210×297)</span>
+                                <span className="text-[10px] text-muted-foreground block">A4 Portrait</span>
+                            </div>
                         </button>
+
                         <button
                             type="button"
-                            onClick={() => updateField("language", "en")}
-                            className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                                data.language === "en"
-                                    ? "bg-primary text-primary-foreground font-black shadow-xs"
-                                    : "text-muted-foreground hover:text-foreground"
+                            onClick={() => updateField("orientation", "landscape")}
+                            className={`p-2.5 rounded-xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${
+                                data.orientation === "landscape"
+                                    ? "bg-primary/10 border-primary text-primary font-black shadow-xs"
+                                    : "bg-muted/40 border-border text-foreground hover:border-primary/40"
                             }`}
                         >
-                            English
+                            <RotateCw className="size-4.5 shrink-0" />
+                            <div>
+                                <span className="text-xs font-bold block">{t("landscape")} (297×210)</span>
+                                <span className="text-[10px] text-muted-foreground block">A4 Landscape ({t("rotated")})</span>
+                            </div>
                         </button>
                     </div>
                 </div>
 
-                {/* Tenant Category Chips */}
-                <div className="space-y-2">
+                {/* Headline Banner Style Chips */}
+                <div className="space-y-1.5 pb-2 border-b border-border/60">
                     <label className="text-xs font-bold text-muted-foreground">
-                        {isBn ? "কাদের জন্য ভাড়া হবে?" : "Tenant Category"}
+                        {t("bannerStyle")}
                     </label>
-                    <div className="flex flex-wrap gap-2">
-                        {tenantOptions.map((t) => {
-                            const isSelected = data.tenantType === t.id;
+                    <div className="flex flex-wrap gap-1.5">
+                        {bannerTitles.map((item, idx) => (
+                            <button
+                                key={idx}
+                                type="button"
+                                onClick={() => {
+                                    updateField("titleEn", item.en);
+                                    updateField("titleBn", item.bn);
+                                }}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-black transition-all cursor-pointer border ${
+                                    data.titleBn === item.bn || data.titleEn === item.en
+                                        ? "bg-foreground text-background border-foreground shadow-xs"
+                                        : "bg-muted/40 border-border text-muted-foreground hover:text-foreground"
+                                }`}
+                            >
+                                {isBn ? item.bn : item.en}
+                            </button>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Tenant Category Chips */}
+                <div className="space-y-1.5 pb-2 border-b border-border/60">
+                    <label className="text-xs font-bold text-muted-foreground">
+                        {t("tenantCategory")}
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                        {tenantOptions.map((item) => {
+                            const isSelected = data.tenantType === item.id;
                             return (
                                 <button
-                                    key={t.id}
+                                    key={item.id}
                                     type="button"
-                                    onClick={() => updateField("tenantType", t.id)}
-                                    className={`px-3.5 py-2 rounded-xl text-xs font-black transition-all cursor-pointer border ${
+                                    onClick={() => updateField("tenantType", item.id)}
+                                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer border ${
                                         isSelected
                                             ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                                            : "bg-surface-secondary/70 dark:bg-surface border-border text-foreground hover:border-primary/40"
+                                            : "bg-muted/40 border-border text-foreground hover:border-primary/40"
                                     }`}
                                 >
-                                    {isBn ? t.bn : t.en}
+                                    {item.label}
                                 </button>
                             );
                         })}
                     </div>
                 </div>
 
-                {/* Available Month / Date */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                    <div>
-                        <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "কবে থেকে ভাড়া হবে? (বাংলা)" : "Availability Month (Bangla)"}
-                        </label>
-                        <input
-                            type="text"
-                            value={data.monthBn}
-                            onChange={(e) => updateField("monthBn", e.target.value)}
-                            placeholder="যেমন: ১লা জানুয়ারি থেকে"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "কবে থেকে ভাড়া হবে? (English)" : "Availability Month (English)"}
-                        </label>
-                        <input
-                            type="text"
-                            value={data.monthEn}
-                            onChange={(e) => updateField("monthEn", e.target.value)}
-                            placeholder="e.g. From 1st January"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                        />
-                    </div>
+                {/* Month of Availability */}
+                <div className="space-y-1">
+                    <label className="text-xs font-bold text-muted-foreground block">
+                        {t("availableMonth")}
+                    </label>
+                    <input
+                        type="text"
+                        value={isBn ? data.monthBn : data.monthEn}
+                        onChange={(e) => {
+                            if (isBn) updateField("monthBn", e.target.value);
+                            else updateField("monthEn", e.target.value);
+                        }}
+                        placeholder={t("availableMonthPlaceholder")}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                    />
                 </div>
             </div>
 
             {/* 2. Room & Space Specifications */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-card border border-border shadow-xs space-y-4">
+            <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-4">
                 <h3 className="text-sm font-black text-foreground flex items-center gap-2">
-                    <Home className="size-4 text-emerald-600" />
-                    <span>{isBn ? "২. রুম, বাথরুম ও ফ্লোরের বিবরণ" : "2. Rooms, Bathrooms & Floor"}</span>
+                    <Building2 className="size-4 text-emerald-600" />
+                    <span>{t("sectionRooms")}</span>
                 </h3>
 
                 {/* Steppers */}
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-3 gap-2.5">
                     {/* Bedrooms */}
-                    <div className="p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-center space-y-2">
+                    <div className="p-2.5 rounded-xl bg-muted/40 border border-border text-center space-y-1.5">
                         <span className="text-[11px] font-bold text-muted-foreground block">
-                            {isBn ? "বেডরুম" : "Bedrooms"}
+                            {t("bedrooms")}
                         </span>
-                        <div className="flex items-center justify-center gap-2.5">
+                        <div className="flex items-center justify-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => updateField("bedrooms", Math.max(1, data.bedrooms - 1))}
-                                className="size-7 rounded-lg bg-surface-secondary dark:bg-card border border-border flex items-center justify-center font-black text-sm text-foreground hover:bg-surface cursor-pointer"
+                                className="size-7 rounded-lg bg-card border border-border flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
                             >
-                                -
+                                <Minus className="size-3" />
                             </button>
-                            <span className="text-base font-black font-mono">{data.bedrooms}</span>
+                            <span className="text-sm font-black font-mono min-w-5">
+                                {isBn ? toBengaliDigits(data.bedrooms) : data.bedrooms}
+                            </span>
                             <button
                                 type="button"
                                 onClick={() => updateField("bedrooms", data.bedrooms + 1)}
-                                className="size-7 rounded-lg bg-surface-secondary dark:bg-card border border-border flex items-center justify-center font-black text-sm text-foreground hover:bg-surface cursor-pointer"
+                                className="size-7 rounded-lg bg-card border border-border flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
                             >
-                                +
+                                <Plus className="size-3" />
                             </button>
                         </div>
                     </div>
 
                     {/* Bathrooms */}
-                    <div className="p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-center space-y-2">
+                    <div className="p-2.5 rounded-xl bg-muted/40 border border-border text-center space-y-1.5">
                         <span className="text-[11px] font-bold text-muted-foreground block">
-                            {isBn ? "বাথরুম" : "Baths"}
+                            {t("bathrooms")}
                         </span>
-                        <div className="flex items-center justify-center gap-2.5">
+                        <div className="flex items-center justify-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => updateField("bathrooms", Math.max(1, data.bathrooms - 1))}
-                                className="size-7 rounded-lg bg-surface-secondary dark:bg-card border border-border flex items-center justify-center font-black text-sm text-foreground hover:bg-surface cursor-pointer"
+                                className="size-7 rounded-lg bg-card border border-border flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
                             >
-                                -
+                                <Minus className="size-3" />
                             </button>
-                            <span className="text-base font-black font-mono">{data.bathrooms}</span>
+                            <span className="text-sm font-black font-mono min-w-5">
+                                {isBn ? toBengaliDigits(data.bathrooms) : data.bathrooms}
+                            </span>
                             <button
                                 type="button"
                                 onClick={() => updateField("bathrooms", data.bathrooms + 1)}
-                                className="size-7 rounded-lg bg-surface-secondary dark:bg-card border border-border flex items-center justify-center font-black text-sm text-foreground hover:bg-surface cursor-pointer"
+                                className="size-7 rounded-lg bg-card border border-border flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
                             >
-                                +
+                                <Plus className="size-3" />
                             </button>
                         </div>
                     </div>
 
                     {/* Balconies */}
-                    <div className="p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-center space-y-2">
+                    <div className="p-2.5 rounded-xl bg-muted/40 border border-border text-center space-y-1.5">
                         <span className="text-[11px] font-bold text-muted-foreground block">
-                            {isBn ? "বারান্দা" : "Balcony"}
+                            {t("balconies")}
                         </span>
-                        <div className="flex items-center justify-center gap-2.5">
+                        <div className="flex items-center justify-center gap-2">
                             <button
                                 type="button"
                                 onClick={() => updateField("balconies", Math.max(0, data.balconies - 1))}
-                                className="size-7 rounded-lg bg-surface-secondary dark:bg-card border border-border flex items-center justify-center font-black text-sm text-foreground hover:bg-surface cursor-pointer"
+                                className="size-7 rounded-lg bg-card border border-border flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
                             >
-                                -
+                                <Minus className="size-3" />
                             </button>
-                            <span className="text-base font-black font-mono">{data.balconies}</span>
+                            <span className="text-sm font-black font-mono min-w-5">
+                                {isBn ? toBengaliDigits(data.balconies) : data.balconies}
+                            </span>
                             <button
                                 type="button"
                                 onClick={() => updateField("balconies", data.balconies + 1)}
-                                className="size-7 rounded-lg bg-surface-secondary dark:bg-card border border-border flex items-center justify-center font-black text-sm text-foreground hover:bg-surface cursor-pointer"
+                                className="size-7 rounded-lg bg-card border border-border flex items-center justify-center text-foreground hover:bg-muted cursor-pointer"
                             >
-                                +
+                                <Plus className="size-3" />
                             </button>
                         </div>
                     </div>
                 </div>
 
-                {/* Floor Input & Drawing Dining Toggle */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "কত তলা? (বাংলা)" : "Floor / Level (Bangla)"}
-                        </label>
-                        <input
-                            type="text"
-                            value={data.floorBn}
-                            onChange={(e) => updateField("floorBn", e.target.value)}
-                            placeholder="যেমন: ৪র্থ তলা"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                        />
-                    </div>
-                    <div>
-                        <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "Floor / Level (English)" : "Floor / Level (English)"}
-                        </label>
-                        <input
-                            type="text"
-                            value={data.floorEn}
-                            onChange={(e) => updateField("floorEn", e.target.value)}
-                            placeholder="e.g. 4th Floor"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                        />
-                    </div>
+                {/* Floor Level */}
+                <div className="space-y-1">
+                    <label className="text-xs font-bold text-muted-foreground block">
+                        {t("floor")}
+                    </label>
+                    <input
+                        type="text"
+                        value={isBn ? data.floorBn : data.floorEn}
+                        onChange={(e) => {
+                            if (isBn) updateField("floorBn", e.target.value);
+                            else updateField("floorEn", e.target.value);
+                        }}
+                        placeholder={t("floorPlaceholder")}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                    />
                 </div>
 
-                {/* Toggles */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
+                {/* Drawing / Dining, Lift, Generator Toggles */}
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                    <label className="p-2.5 rounded-xl border border-border bg-muted/20 flex items-center gap-2 cursor-pointer hover:bg-muted/40">
                         <input
                             type="checkbox"
                             checked={data.hasDrawingDining}
                             onChange={(e) => updateField("hasDrawingDining", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
+                            className="size-4 rounded accent-primary cursor-pointer"
                         />
-                        <span>{isBn ? "ড্রয়িং ও ডাইনিং" : "Drawing & Dining"}</span>
+                        <span className="text-xs font-bold text-foreground">{t("drawingDining")}</span>
                     </label>
 
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
+                    <label className="p-2.5 rounded-xl border border-border bg-muted/20 flex items-center gap-2 cursor-pointer hover:bg-muted/40">
                         <input
                             type="checkbox"
                             checked={data.hasLift}
                             onChange={(e) => updateField("hasLift", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
+                            className="size-4 rounded accent-primary cursor-pointer"
                         />
-                        <span>{isBn ? "লিফট সুবিধা" : "Lift Available"}</span>
+                        <span className="text-xs font-bold text-foreground">{t("lift")}</span>
                     </label>
 
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
+                    <label className="p-2.5 rounded-xl border border-border bg-muted/20 flex items-center gap-2 cursor-pointer hover:bg-muted/40">
                         <input
                             type="checkbox"
                             checked={data.hasGenerator}
                             onChange={(e) => updateField("hasGenerator", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
+                            className="size-4 rounded accent-primary cursor-pointer"
                         />
-                        <span>{isBn ? "জেনারেটর ব্যাকআপ" : "Generator Backup"}</span>
+                        <span className="text-xs font-bold text-foreground">{t("generator")}</span>
+                    </label>
+
+                    <label className="p-2.5 rounded-xl border border-border bg-muted/20 flex items-center gap-2 cursor-pointer hover:bg-muted/40">
+                        <input
+                            type="checkbox"
+                            checked={data.hasParking}
+                            onChange={(e) => updateField("hasParking", e.target.checked)}
+                            className="size-4 rounded accent-primary cursor-pointer"
+                        />
+                        <span className="text-xs font-bold text-foreground">{t("parking")}</span>
                     </label>
                 </div>
-            </div>
-
-            {/* 3. Gas & Facilities */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-card border border-border shadow-xs space-y-4">
-                <h3 className="text-sm font-black text-foreground flex items-center gap-2">
-                    <Sparkles className="size-4 text-amber-500" />
-                    <span>{isBn ? "৩. গ্যাস ও অন্যান্য সুযোগ-সুবিধা" : "3. Gas & Amenities"}</span>
-                </h3>
 
                 {/* Gas Supply Radios */}
-                <div className="space-y-1.5">
-                    <label className="text-xs font-bold text-muted-foreground">
-                        {isBn ? "গ্যাস সরবরাহ" : "Gas Supply"}
+                <div className="space-y-1.5 pt-1">
+                    <label className="text-xs font-bold text-muted-foreground block">
+                        {t("gasSupply")}
                     </label>
                     <div className="grid grid-cols-3 gap-2">
-                        {gasOptions.map((g) => (
+                        {gasOptions.map((item) => (
                             <button
-                                key={g.id}
+                                key={item.id}
                                 type="button"
-                                onClick={() => updateField("gasType", g.id)}
-                                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                                    data.gasType === g.id
-                                        ? "bg-primary text-primary-foreground border-primary shadow-xs font-black"
-                                        : "bg-surface-secondary/70 dark:bg-surface border-border text-foreground hover:border-primary/40"
+                                onClick={() => updateField("gasType", item.id)}
+                                className={`p-2 rounded-xl border text-xs font-bold transition-all cursor-pointer text-center ${
+                                    data.gasType === item.id
+                                        ? "bg-primary/10 border-primary text-primary font-black shadow-xs"
+                                        : "bg-muted/30 border-border text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                {isBn ? g.bn : g.en}
+                                {item.label}
                             </button>
                         ))}
                     </div>
                 </div>
 
-                {/* Additional Amenities Toggles */}
-                <div className="grid grid-cols-2 gap-2.5 pt-1">
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
-                        <input
-                            type="checkbox"
-                            checked={data.hasParking}
-                            onChange={(e) => updateField("hasParking", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
-                        />
-                        <span>{isBn ? "গাড়ি/বাইক পার্কিং" : "Car/Bike Parking"}</span>
+                {/* Custom Notes / Extra Details */}
+                <div className="space-y-1 pt-1">
+                    <label className="text-xs font-bold text-muted-foreground block">
+                        {t("customNote")}
                     </label>
-
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
-                        <input
-                            type="checkbox"
-                            checked={data.hasSecurityGuard}
-                            onChange={(e) => updateField("hasSecurityGuard", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
-                        />
-                        <span>{isBn ? "২৪ ঘণ্টা নিজস্ব দারোয়ান" : "24/7 Security Guard"}</span>
-                    </label>
-
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
-                        <input
-                            type="checkbox"
-                            checked={data.hasCctv}
-                            onChange={(e) => updateField("hasCctv", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
-                        />
-                        <span>{isBn ? "সিসিটিভি ক্যামেরা" : "CCTV Surveillance"}</span>
-                    </label>
-
-                    <label className="flex items-center gap-2.5 p-3 rounded-xl bg-surface-secondary/40 dark:bg-surface border border-border text-xs font-bold text-foreground cursor-pointer select-none">
-                        <input
-                            type="checkbox"
-                            checked={data.isSouthFacing}
-                            onChange={(e) => updateField("isSouthFacing", e.target.checked)}
-                            className="rounded size-4 text-primary focus:ring-primary accent-primary"
-                        />
-                        <span>{isBn ? "আলো-বাতাসপূর্ণ দক্ষিণমুখী" : "Airy South-Facing"}</span>
-                    </label>
+                    <input
+                        type="text"
+                        value={isBn ? data.customNoteBn : data.customNoteEn}
+                        onChange={(e) => {
+                            if (isBn) updateField("customNoteBn", e.target.value);
+                            else updateField("customNoteEn", e.target.value);
+                        }}
+                        placeholder={isBn ? "যেমন: সার্বক্ষণিক পানির সুব্যবস্থা ও নিরিবিলি পরিবেশ" : "e.g. 24/7 continuous water & peaceful environment"}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                    />
                 </div>
             </div>
 
-            {/* 4. Rent & Financials */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-card border border-border shadow-xs space-y-4">
-                <h3 className="text-sm font-black text-foreground flex items-center gap-2">
-                    <span className="text-emerald-600 font-bold">৳</span>
-                    <span>{isBn ? "৪. মাসিক ভাড়া ও সার্ভিস চার্জ" : "4. Rent & Financials"}</span>
+            {/* 3. Financials: Rent & Service Charge */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-3">
+                <h3 className="text-sm font-black text-foreground">
+                    {t("sectionFinancials")}
                 </h3>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "মাসিক ভাড়া (টাকায়)" : "Monthly Rent Amount (BDT)"}
+                            {t("rent")}
                         </label>
                         <input
                             type="text"
-                            value={data.rentAmount}
-                            onChange={(e) => updateField("rentAmount", e.target.value)}
-                            placeholder="যেমন: 25000"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                            value={isBn ? data.rentAmountBn : data.rentAmount}
+                            onChange={(e) => {
+                                if (isBn) updateField("rentAmountBn", e.target.value);
+                                else updateField("rentAmount", e.target.value);
+                            }}
+                            placeholder={t("rentPlaceholder")}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-bold font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
                         />
                     </div>
 
                     <div>
                         <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "সার্ভিস চার্জ / বিল" : "Service Charge / Utilities"}
+                            {t("serviceCharge")}
                         </label>
                         <input
                             type="text"
-                            value={data.serviceChargeBn}
-                            onChange={(e) => updateField("serviceChargeBn", e.target.value)}
-                            placeholder="যেমন: ৩,০০০ (গ্যাস ও পানি সহ)"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                            value={isBn ? data.serviceChargeBn : data.serviceCharge}
+                            onChange={(e) => {
+                                if (isBn) updateField("serviceChargeBn", e.target.value);
+                                else updateField("serviceCharge", e.target.value);
+                            }}
+                            placeholder={t("serviceChargePlaceholder")}
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
                         />
                     </div>
                 </div>
-
-                <label className="flex items-center gap-2.5 text-xs font-bold text-foreground cursor-pointer select-none">
-                    <input
-                        type="checkbox"
-                        checked={data.isNegotiable}
-                        onChange={(e) => updateField("isNegotiable", e.target.checked)}
-                        className="rounded size-4 text-primary focus:ring-primary accent-primary"
-                    />
-                    <span>{isBn ? "ভাড়া আলোচনা সাপেক্ষে (Negotiable)" : "Rent is Negotiable"}</span>
-                </label>
             </div>
 
-            {/* 5. Address & Contacts */}
-            <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-card border border-border shadow-xs space-y-4">
+            {/* 4. Address & Contact Numbers */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-3">
                 <h3 className="text-sm font-black text-foreground flex items-center gap-2">
                     <MapPin className="size-4 text-rose-600" />
-                    <span>{isBn ? "৫. ঠিকানা ও যোগাযোগের নম্বর" : "5. Address & Contact"}</span>
+                    <span>{t("sectionLocation")}</span>
                 </h3>
 
-                {/* Address */}
-                <div className="space-y-3">
-                    <div>
-                        <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "পূর্ণাঙ্গ ঠিকানা (বাসা/রোড)" : "Full Address"}
-                        </label>
-                        <input
-                            type="text"
-                            value={data.addressBn}
-                            onChange={(e) => updateField("addressBn", e.target.value)}
-                            placeholder="যেমন: বাসা নং ১২, রোড নং ০৪, ব্লক-সি"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                        />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                        <div>
-                            <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                                {isBn ? "এলাকা" : "Area / Locality"}
-                            </label>
-                            <input
-                                type="text"
-                                value={data.areaBn}
-                                onChange={(e) => updateField("areaBn", e.target.value)}
-                                placeholder="যেমন: বসুন্ধরা আ/এ"
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                            />
-                        </div>
-                        <div>
-                            <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                                {isBn ? "শহর" : "City"}
-                            </label>
-                            <input
-                                type="text"
-                                value={data.cityBn}
-                                onChange={(e) => updateField("cityBn", e.target.value)}
-                                placeholder="যেমন: ঢাকা"
-                                className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                            />
-                        </div>
-                    </div>
+                {/* Full Address */}
+                <div className="space-y-1">
+                    <label className="text-xs font-bold text-muted-foreground block">
+                        {t("address")}
+                    </label>
+                    <input
+                        type="text"
+                        value={isBn ? data.addressBn : data.addressEn}
+                        onChange={(e) => {
+                            if (isBn) updateField("addressBn", e.target.value);
+                            else updateField("addressEn", e.target.value);
+                        }}
+                        placeholder={t("addressPlaceholder")}
+                        className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                    />
                 </div>
 
-                {/* Phone Numbers */}
+                {/* Primary & Secondary Phone Numbers */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                     <div>
                         <label className="text-xs font-bold text-muted-foreground mb-1 block flex items-center gap-1">
                             <PhoneCall className="size-3 text-rose-600" />
-                            <span>{isBn ? "প্রধান মোবাইল নম্বর *" : "Primary Mobile No. *"}</span>
+                            <span>{t("primaryPhone")}</span>
                         </label>
                         <input
                             type="tel"
                             value={data.phonePrimary}
                             onChange={(e) => updateField("phonePrimary", e.target.value)}
                             placeholder="017XX-XXXXXX"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-sm font-black font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-sm font-black font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
                         />
                     </div>
 
                     <div>
                         <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                            {isBn ? "বিকল্প মোবাইল নম্বর (ঐচ্ছিক)" : "Secondary Mobile No."}
+                            {t("secondaryPhone")}
                         </label>
                         <input
                             type="tel"
                             value={data.phoneSecondary}
                             onChange={(e) => updateField("phoneSecondary", e.target.value)}
                             placeholder="018XX-XXXXXX"
-                            className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-sm font-semibold font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-sm font-semibold font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
                         />
                     </div>
                 </div>
+            </div>
 
-                {/* Calling Hours */}
-                <div>
-                    <label className="text-xs font-bold text-muted-foreground mb-1 block">
-                        {isBn ? "যোগাযোগের সুবিধাজনক সময়" : "Preferred Calling Hours"}
-                    </label>
-                    <input
-                        type="text"
-                        value={data.contactTimeBn}
-                        onChange={(e) => updateField("contactTimeBn", e.target.value)}
-                        placeholder="যেমন: সকাল ১০টা - রাত ৯টা"
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-surface-secondary/50 dark:bg-surface border border-border text-xs font-semibold text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
-                    />
+            {/* 5. Smart QR Code Settings */}
+            <div className="p-4 sm:p-5 rounded-2xl bg-card border border-border shadow-xs space-y-3">
+                <div className="flex items-center justify-between">
+                    <div>
+                        <h3 className="text-sm font-black text-foreground flex items-center gap-2">
+                            <QrCode className="size-4 text-primary" />
+                            <span>{t("sectionQr")}</span>
+                        </h3>
+                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                            {t("qrDesc")}
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={() => updateField("showQrCode", !data.showQrCode)}
+                        className={`w-11 h-6 rounded-full transition-colors cursor-pointer relative p-0.5 ${
+                            data.showQrCode ? "bg-primary" : "bg-muted"
+                        }`}
+                    >
+                        <span
+                            className={`size-5 rounded-full bg-white block shadow-xs transition-transform ${
+                                data.showQrCode ? "translate-x-5" : "translate-x-0"
+                            }`}
+                        />
+                    </button>
                 </div>
+
+                {data.showQrCode && (
+                    <div className="pt-2 border-t border-border/60">
+                        <label className="text-xs font-bold text-muted-foreground mb-1 block">
+                            {t("qrTargetUrl")}
+                        </label>
+                        <input
+                            type="url"
+                            value={data.siteUrl || "https://findbookstay.com"}
+                            onChange={(e) => updateField("siteUrl", e.target.value)}
+                            placeholder="https://findbookstay.com"
+                            className="w-full px-3.5 py-2.5 rounded-xl bg-muted/40 border border-border text-xs font-mono text-foreground placeholder:text-muted-foreground outline-none focus:border-primary"
+                        />
+                    </div>
+                )}
             </div>
         </div>
     );

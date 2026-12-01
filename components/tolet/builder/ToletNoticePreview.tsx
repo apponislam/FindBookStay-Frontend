@@ -1,209 +1,256 @@
 "use client";
 
-import React, { forwardRef } from "react";
-import { PhoneCall, MapPin, Home, ShieldCheck, CheckCircle2 } from "lucide-react";
-import { ToletNoticeData, THEME_CONFIGS } from "../toletData";
+import React, { forwardRef, useState, useEffect } from "react";
+import Image from "next/image";
+import QRCode from "qrcode";
+import { ToletNoticeData } from "../toletData";
 import { toBengaliDigits } from "@/lib/utils";
+import { useLocale } from "@/hooks/useLocale";
 
 interface ToletNoticePreviewProps {
     data: ToletNoticeData;
+    zoomScale?: number;
 }
 
-export const ToletNoticePreview = forwardRef<HTMLDivElement, ToletNoticePreviewProps>(({ data }, ref) => {
-    const theme = THEME_CONFIGS[data.theme] || THEME_CONFIGS.classic_a4;
-    const isBn = data.language === "bn";
+export const ToletNoticePreview = forwardRef<HTMLDivElement, ToletNoticePreviewProps>(({ data, zoomScale = 1 }, ref) => {
+    const { isBn } = useLocale();
+    const isLandscape = data.orientation === "landscape";
+    const [qrDataUrl, setQrDataUrl] = useState<string>("");
 
-    const tenantLabels: Record<string, { bn: string; en: string }> = {
-        family: { bn: "ফ্যামিলি বাসা ভাড়া", en: "Family Rental Flat" },
-        bachelor: { bn: "ব্যাচেলর বাসা ভাড়া", en: "Bachelor Rental Flat" },
-        female: { bn: "ছাত্রী / কর্মজীবী মহিলা", en: "Female / Working Women" },
-        sublet: { bn: "সাবলেট রুম ভাড়া", en: "Sublet Room Rental" },
-        commercial: { bn: "অফিস / বাণিজ্যিক স্পেস", en: "Commercial Space / Office" },
+    // Generate real scannable QR code
+    useEffect(() => {
+        const targetUrl = data.siteUrl || "https://findbookstay.com";
+        QRCode.toDataURL(targetUrl, {
+            margin: 1,
+            width: 256,
+            color: {
+                dark: "#000000",
+                light: "#ffffff",
+            },
+        })
+            .then(setQrDataUrl)
+            .catch(() => {});
+    }, [data.siteUrl]);
+
+    // Format Availability Date without double "থেকে থেকে"
+    const formatAvailabilityLine = () => {
+        const raw = (isBn ? data.monthBn : data.monthEn) || "";
+        let clean = raw.trim();
+        if (!clean) return isBn ? "ফ্ল্যাট ভাড়া হবে" : "Flat Available For Rent";
+        if (isBn) {
+            clean = clean.replace(/\s*(থেকে|হবে|ভাড়া হবে)+$/g, "").trim();
+            return `${clean} থেকে ফ্ল্যাট ভাড়া হবে`;
+        }
+        clean = clean.replace(/^(from|available from)\s*/i, "").trim();
+        return `From ${clean} — Flat Available For Rent`;
     };
 
-    const currentTenant = tenantLabels[data.tenantType] || tenantLabels.family;
+    // Clean floor string (avoid "৪র্থ তলা-এ", use "৪র্থ তলায়")
+    const formatFloor = () => {
+        if (!data.floorBn && !data.floorEn) return "";
+        if (isBn) {
+            const f = (data.floorBn || "").trim();
+            if (!f) return "";
+            if (f.endsWith("তলায়") || f.endsWith("তলায়")) return `${f} `;
+            if (f.endsWith("তলা")) return `${f}য় `;
+            return `${f}-এ `;
+        }
+        const f = (data.floorEn || "").trim();
+        return f ? `On ${f}: ` : "";
+    };
+
+    // Target Badges matching authentic Bangladeshi flyers
+    const tenantBadges: Record<string, { bn: string; en: string }> = {
+        family: { bn: "(ফ্যামিলি বাসার জন্য)", en: "(For Family Only)" },
+        bachelor: { bn: "(ব্যাচেলর মেস / সিট)", en: "(For Bachelors Only)" },
+        female: { bn: "(ফ্যামেলী অথবা সাবলেট মেয়ে)", en: "(Female / Working Women Only)" },
+        sublet: { bn: "(সাবলেট রুমের জন্য)", en: "(Sublet Room Rental)" },
+        commercial: { bn: "(অফিস / বাণিজ্যিক ব্যবহারের জন্য)", en: "(Commercial / Office Space)" },
+    };
+
+    const currentBadge = tenantBadges[data.tenantType] || tenantBadges.family;
+
+    // Clean service charge display without nested double parentheses
+    const renderRentAndService = () => {
+        if (!data.rentAmount && !data.rentAmountBn) return null;
+        const rent = isBn ? data.rentAmountBn || data.rentAmount : data.rentAmount || data.rentAmountBn;
+        const service = isBn ? data.serviceChargeBn || data.serviceCharge : data.serviceCharge || data.serviceChargeBn;
+        const cleanService = (service || "").trim().replace(/^\(+|\)+$/g, "");
+
+        return (
+            <div className={`text-center font-bold ${isLandscape ? "text-base sm:text-lg" : "text-lg sm:text-xl"}`}>
+                <span>{isBn ? "মাসিক ভাড়াঃ " : "Monthly Rent: "}</span>
+                <span className="font-black text-black">{isBn ? `৳ ${rent}/-` : `BDT ${rent}/-`}</span>
+                {cleanService && <span className="font-semibold text-black/80 ml-2">{isBn ? `(সার্ভিস চার্জঃ ${cleanService})` : `(+ Service: ${cleanService})`}</span>}
+            </div>
+        );
+    };
+
+    // Contact numbers formatted cleanly without awkward spaces before comma
+    const renderPhoneNumbers = () => {
+        const p1 = (data.phonePrimary || "").trim();
+        const p2 = (data.phoneSecondary || "").trim();
+        if (!p1 && !p2) return null;
+        return (
+            <div className={`${isLandscape ? "text-3xl sm:text-4xl" : "text-4xl sm:text-5xl"} font-black font-mono tracking-tight text-black leading-none`}>
+                {p1}
+                {p2 && <span>, {p2}</span>}
+            </div>
+        );
+    };
 
     return (
-        <div
-            ref={ref}
-            id="tolet-printable-poster"
-            className={`w-full max-w-135 mx-auto aspect-[1/1.414] ${theme.bgClass} ${theme.borderClass} ${theme.paperShadow} p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden transition-all duration-300 font-sans select-none print:max-w-none print:w-[210mm] print:h-[297mm] print:border-4 print:p-10 print:shadow-none print:m-0 print:aspect-auto`}
-        >
-            {/* Decorative Top Accent Bar */}
-            <div className="space-y-4">
-                {/* Header Banner */}
-                <div className={`${theme.headerBg} rounded-xl p-4 text-center shadow-md border-b-2 border-black/10`}>
-                    <h1 className="text-4xl sm:text-5xl font-black tracking-wider uppercase drop-shadow-sm font-mono">{isBn ? data.titleBn : data.titleEn}</h1>
-                    <p className="text-sm sm:text-base font-bold mt-1 tracking-wide opacity-95">{isBn ? data.monthBn : data.monthEn}</p>
-                </div>
+        <>
+            {/* Dynamic Print CSS for Exact A4 Sheet Isolation */}
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
+                    @media print {
+                        @page {
+                            size: A4 ${isLandscape ? "landscape" : "portrait"};
+                            margin: 6mm;
+                        }
+                        body {
+                            background: white !important;
+                            color: black !important;
+                            -webkit-print-color-adjust: exact !important;
+                            print-color-adjust: exact !important;
+                        }
+                        #tolet-printable-poster {
+                            width: ${isLandscape ? "285mm" : "198mm"} !important;
+                            height: ${isLandscape ? "198mm" : "285mm"} !important;
+                            max-width: none !important;
+                            box-shadow: none !important;
+                            border: 6px double black !important;
+                            padding: ${isLandscape ? "8mm 12mm" : "12mm 14mm"} !important;
+                            margin: 0 auto !important;
+                            transform: none !important;
+                        }
+                    }
+                `,
+                }}
+            />
 
-                {/* Target Tenant Category Tag */}
-                <div className="flex items-center justify-center">
-                    <span className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-black uppercase tracking-wider shadow-xs border ${theme.id === "classic_a4" ? "bg-black text-white border-black" : theme.id === "modern_emerald" ? "bg-emerald-700 text-white border-emerald-800" : "bg-slate-900 text-amber-300 border-slate-800"}`}>{isBn ? currentTenant.bn : currentTenant.en}</span>
-                </div>
+            {/* Scalable Container for Studio Workbench */}
+            <div
+                style={{
+                    transform: `scale(${zoomScale})`,
+                    transformOrigin: "top center",
+                }}
+                className="transition-transform duration-200"
+            >
+                {/* Authentic Bangladeshi A4 Notice with Classic DTP / MS Word Typography */}
+                <div
+                    ref={ref}
+                    id="tolet-printable-poster"
+                    style={{
+                        width: isLandscape ? "842px" : "595px",
+                        height: isLandscape ? "595px" : "842px",
+                        fontFamily: "'BanglaSerif', 'Noto Serif Bengali', 'SolaimanLipi', 'Kalpurush', 'Nikosh', 'SutonnyMJ', 'Times New Roman', Georgia, serif",
+                    }}
+                    className={`tolet-notice-paper bg-white text-black shrink-0 ${data.doubleBorder ? "border-[7px] border-double border-black" : "border-4 border-black"} shadow-2xl ${isLandscape ? "p-7 px-10" : "p-9 px-10"} flex flex-col justify-between select-none relative box-border overflow-hidden`}
+                >
+                    {/* 1. TOP HEADER BANNER: BOLD SERIF MS-WORD STYLE DISPLAY */}
+                    <div className="text-center space-y-1">
+                        <h1
+                            style={{
+                                fontFamily: "'Times New Roman', Times, 'BanglaSerif', 'Noto Serif Bengali', Georgia, serif",
+                            }}
+                            className={`tolet-notice-heading ${isLandscape ? "text-6xl sm:text-7xl" : "text-7xl sm:text-8xl"} font-black tracking-widest uppercase text-black leading-none drop-shadow-xs`}
+                        >
+                            {isBn ? data.titleBn || "TO-LET" : data.titleEn || "TO-LET"}
+                        </h1>
 
-                {/* Core Property Specifications Grid */}
-                <div className="grid grid-cols-3 gap-2.5 pt-1 text-center">
-                    <div className="p-2.5 rounded-xl border border-current/20 bg-black/5 dark:bg-white/5 space-y-0.5">
-                        <span className="text-[10px] sm:text-xs font-bold text-muted-foreground block uppercase">{isBn ? "বেডরুম" : "Bedrooms"}</span>
-                        <span className="text-xl sm:text-2xl font-black font-mono">{isBn ? toBengaliDigits(data.bedrooms) : data.bedrooms}</span>
+                        <p className={`tolet-notice-paper ${isLandscape ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"} font-bold tracking-wide text-black/95 pt-1.5`}>{formatAvailabilityLine()}</p>
                     </div>
 
-                    <div className="p-2.5 rounded-xl border border-current/20 bg-black/5 dark:bg-white/5 space-y-0.5">
-                        <span className="text-[10px] sm:text-xs font-bold text-muted-foreground block uppercase">{isBn ? "বাথরুম" : "Baths"}</span>
-                        <span className="text-xl sm:text-2xl font-black font-mono">{isBn ? toBengaliDigits(data.bathrooms) : data.bathrooms}</span>
+                    {/* 2. BODY CONTENT: NATURAL BANGLADESHI PHRASING */}
+                    <div className="text-center px-4 max-w-3xl mx-auto my-auto py-1">
+                        <p className={`tolet-notice-paper ${isLandscape ? "text-lg sm:text-xl" : "text-xl sm:text-2xl"} font-bold leading-relaxed text-black`}>
+                            {isBn ? (
+                                <>
+                                    {formatFloor()}টাইলসকৃত ফ্ল্যাট বাসায় {data.bedrooms > 0 && <span className="font-black">{toBengaliDigits(data.bedrooms)}টি রুম, </span>}
+                                    {data.bathrooms > 0 && <span className="font-black">{toBengaliDigits(data.bathrooms)}টি বাথরুম, </span>}
+                                    {data.balconies > 0 && <span className="font-black">{toBengaliDigits(data.balconies)}টি বারান্দা</span>}
+                                    {data.hasDrawingDining ? ", ১টি ডাইনিং সহ সম্পূর্ণ ফ্ল্যাট ভাড়া হবে।" : " ভাড়া হবে।"}
+                                </>
+                            ) : (
+                                <>
+                                    {formatFloor()}Spacious fully tiled apartment with{" "}
+                                    <span className="font-black">
+                                        {data.bedrooms} Bed, {data.bathrooms} Bath, {data.balconies} Balcony
+                                    </span>
+                                    {data.hasDrawingDining ? ", Drawing & Dining included." : "."}
+                                </>
+                            )}
+                        </p>
                     </div>
 
-                    <div className="p-2.5 rounded-xl border border-current/20 bg-black/5 dark:bg-white/5 space-y-0.5">
-                        <span className="text-[10px] sm:text-xs font-bold text-muted-foreground block uppercase">{isBn ? "বারান্দা" : "Balcony"}</span>
-                        <span className="text-xl sm:text-2xl font-black font-mono">{isBn ? toBengaliDigits(data.balconies) : data.balconies}</span>
-                    </div>
-                </div>
+                    {/* 3. FACILITIES CHECKLIST: CLEAN, BALANCED BOX */}
+                    <div className={`w-full ${isLandscape ? "max-w-2xl px-6 py-2.5 my-1" : "max-w-md px-6 py-3 my-2"} mx-auto bg-black/2 rounded-xl border border-black/20`}>
+                        <div className={`text-center font-bold ${isLandscape ? "text-xs sm:text-sm mb-1" : "text-sm sm:text-base mb-1.5"} text-black`}>{isBn ? "— সুবিধাসমূহ —" : "— Facilities & Amenities —"}</div>
+                        <div className={`grid grid-cols-2 ${isLandscape ? "gap-x-8 gap-y-1 text-xs sm:text-sm" : "gap-x-6 gap-y-1.5 text-sm sm:text-base"} font-bold text-black/90`}>
+                            <div>• {data.gasType === "pipeline" ? (isBn ? "তিতাস লাইনের গ্যাস সুবিধা" : "Titas Pipeline Gas") : data.gasType === "cylinder" ? (isBn ? "গ্যাস সিলিন্ডার ব্যবহার করতে হবে" : "Cylinder Gas Supply") : isBn ? "গ্যাস সংযোগ নেই" : "No Gas Connection"}</div>
 
-                {/* Room Layout & Floor Highlights */}
-                <div className="p-3 rounded-xl border border-current/20 bg-black/5 dark:bg-white/5 flex items-center justify-between text-xs sm:text-[13px] font-bold">
-                    <div className="flex items-center gap-1.5">
-                        <Home className="size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-                        <span>{isBn ? `${data.floorBn} (${data.hasDrawingDining ? "ড্রয়িং ও ডাইনিং স্পেস সহ" : "রুম"})` : `${data.floorEn} (${data.hasDrawingDining ? "Drawing & Dining Included" : "Spacious"})`}</span>
-                    </div>
-                    <div className="flex items-center gap-1 text-[11px] font-extrabold uppercase">
-                        {data.hasLift && <span className="px-2 py-0.5 rounded bg-black/10 dark:bg-white/10">{isBn ? "লিফট" : "Lift"}</span>}
-                        {data.hasGenerator && <span className="px-2 py-0.5 rounded bg-black/10 dark:bg-white/10">{isBn ? "জেনারেটর" : "Gen"}</span>}
-                    </div>
-                </div>
+                            <div>• {isBn ? (data.hasLift ? "লিফট সুবিধা রয়েছে" : "প্রশস্ত সিঁড়ি ব্যবস্থা") : data.hasLift ? "Modern Lift Available" : "Wide Stairs"}</div>
 
-                {/* Key Amenities Checklist */}
-                <div className="grid grid-cols-2 gap-2 text-xs sm:text-[12.5px] font-semibold pt-1">
-                    <div className="flex items-center gap-2">
-                        <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                        <span>{data.gasType === "pipeline" ? (isBn ? "লাইনের তিতাস গ্যাস" : "Titas Pipeline Gas") : data.gasType === "cylinder" ? (isBn ? "সিলিন্ডার গ্যাস সুবিধা" : "Cylinder Gas Supply") : isBn ? "গ্যাস সংযোগ নেই" : "No Gas Connection"}</span>
-                    </div>
+                            <div>• {isBn ? (data.hasGenerator ? "২৪ ঘণ্টা জেনারেটর ব্যাকআপ" : "সার্বক্ষণিক বিদ্যুৎ ও পানি") : "24/7 Generator & Water Supply"}</div>
 
-                    {data.hasParking && (
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                            <span>{isBn ? "গাড়ি ও বাইক পার্কিং" : "Car & Bike Parking"}</span>
+                            <div>• {data.hasParking ? (isBn ? "নিরাপদ গাড়ি/বাইক পার্কিং" : "Dedicated Parking Space") : isBn ? "২৪ ঘণ্টা নিজস্ব দারোয়ান" : "24/7 Dedicated Guard"}</div>
+
+                            {data.customNoteBn && <div className="col-span-2 text-xs sm:text-sm font-semibold text-black/85 pt-0.5 text-center">• {isBn ? data.customNoteBn : data.customNoteEn}</div>}
                         </div>
-                    )}
-
-                    {data.hasSecurityGuard && (
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                            <span>{isBn ? "২৪ ঘণ্টা নিজস্ব দারোয়ান" : "24/7 Security Guard"}</span>
-                        </div>
-                    )}
-
-                    {data.hasCctv && (
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                            <span>{isBn ? "সিসিটিভি ক্যামেরা নিরাপত্তা" : "CCTV Surveillance"}</span>
-                        </div>
-                    )}
-
-                    {data.hasWifi && (
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                            <span>{isBn ? "হাই স্পিড ওয়াইফাই সংযোগ" : "High-Speed WiFi"}</span>
-                        </div>
-                    )}
-
-                    {data.isSouthFacing && (
-                        <div className="flex items-center gap-2">
-                            <CheckCircle2 className="size-3.5 text-emerald-600 shrink-0" />
-                            <span>{isBn ? "আলো-বাতাসপূর্ণ দক্ষিণমুখী" : "Airy South-Facing"}</span>
-                        </div>
-                    )}
-                </div>
-
-                {/* Custom Note */}
-                {(data.customNoteBn || data.customNoteEn) && <p className="text-[11px] sm:text-xs text-muted-foreground italic border-l-2 border-current/30 pl-2.5 py-0.5">&ldquo;{isBn ? data.customNoteBn : data.customNoteEn}&rdquo;</p>}
-            </div>
-
-            {/* Bottom Section: Rent, Address, Contacts & QR Code */}
-            <div className="space-y-4 pt-4 border-t-2 border-current/20">
-                {/* Financials Strip */}
-                <div className="flex items-baseline justify-between p-3 rounded-xl bg-black/5 dark:bg-white/5 border border-current/20">
-                    <div>
-                        <span className="text-[10px] sm:text-xs text-muted-foreground uppercase font-bold block">{isBn ? "মাসিক ভাড়া" : "Monthly Rent"}</span>
-                        <span className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-400">৳{isBn ? data.rentAmountBn : data.rentAmount}</span>
-                        {data.isNegotiable && <span className="text-[11px] font-semibold text-muted-foreground ml-1.5">{isBn ? "(আলোচনা সাপেক্ষে)" : "(Negotiable)"}</span>}
                     </div>
 
-                    {data.serviceCharge && (
-                        <div className="text-right">
-                            <span className="text-[10px] sm:text-xs text-muted-foreground uppercase font-bold block">{isBn ? "সার্ভিস চার্জ" : "Service Charge"}</span>
-                            <span className="text-xs sm:text-sm font-bold">{isBn ? data.serviceChargeBn : data.serviceCharge}</span>
+                    {/* 4. RENT & TARGET TENANT BADGE */}
+                    <div className="text-center space-y-1.5 my-auto py-1">
+                        {renderRentAndService()}
+                        <div>
+                            <span className={`tolet-notice-paper ${isLandscape ? "text-xl sm:text-2xl" : "text-2xl sm:text-3xl"} font-black uppercase tracking-wider text-black`}>{isBn ? currentBadge.bn : currentBadge.en}</span>
                         </div>
-                    )}
-                </div>
-
-                {/* Address Location */}
-                <div className="flex items-start gap-2 text-xs sm:text-[13px] font-bold">
-                    <MapPin className="size-4 shrink-0 text-rose-600 mt-0.5" />
-                    <div>
-                        <p className="leading-snug">{isBn ? data.addressBn : data.addressEn}</p>
-                        <p className="text-muted-foreground font-semibold text-[11px]">{isBn ? `${data.areaBn}, ${data.cityBn}` : `${data.areaEn}, ${data.cityEn}`}</p>
-                    </div>
-                </div>
-
-                {/* Contact Callouts & QR Code */}
-                <div className="flex items-center justify-between gap-3 pt-2">
-                    <div className="space-y-1">
-                        <span className="text-[10px] sm:text-xs text-muted-foreground uppercase font-black block tracking-wider">{isBn ? "সরাসরি যোগাযোগ করুন:" : "Direct Contact:"}</span>
-                        <div className="flex items-center gap-1.5 text-lg sm:text-2xl font-black font-mono tracking-tight text-rose-700 dark:text-rose-400">
-                            <PhoneCall className="size-5 shrink-0" />
-                            <span>{data.phonePrimary}</span>
-                        </div>
-                        {data.phoneSecondary && <p className="text-xs sm:text-sm font-bold font-mono text-muted-foreground pl-6">{data.phoneSecondary}</p>}
-                        <p className="text-[10px] text-muted-foreground font-medium pl-6">{isBn ? `যোগাযোগের সময়: ${data.contactTimeBn}` : `Call Hours: ${data.contactTimeEn}`}</p>
                     </div>
 
-                    {/* QR Code for Online Verification */}
-                    {data.showQrCode && (
-                        <div className="shrink-0 flex flex-col items-center p-2 rounded-xl bg-white border border-black/10 shadow-sm text-center">
-                            <div className="size-16 sm:size-18 relative">
-                                {/* Standalone SVG QR Code representation */}
-                                <svg viewBox="0 0 100 100" className="size-full">
-                                    <rect width="100" height="100" fill="#ffffff" />
-                                    {/* Corner Position Marks */}
-                                    <rect x="5" y="5" width="28" height="28" fill="#01244b" />
-                                    <rect x="9" y="9" width="20" height="20" fill="#ffffff" />
-                                    <rect x="13" y="13" width="12" height="12" fill="#01244b" />
+                    {/* 5. BOTTOM FOOTER: ADDRESS & CONTACT NUMBERS (MAXIMUM VISIBILITY) */}
+                    <div className="pt-2 space-y-1.5 shrink-0">
+                        {/* Address Line */}
+                        <div className={`text-center ${isLandscape ? "text-xs sm:text-sm" : "text-sm sm:text-base"} font-bold text-black/90 truncate px-4`}>
+                            <span>{isBn ? "ঠিকানাঃ " : "Address: "}</span>
+                            <span className="font-black">{isBn ? `${data.addressBn}, ${data.areaBn}, ${data.cityBn}।` : `${data.addressEn}, ${data.areaEn}, ${data.cityEn}.`}</span>
+                        </div>
 
-                                    <rect x="67" y="5" width="28" height="28" fill="#01244b" />
-                                    <rect x="71" y="9" width="20" height="20" fill="#ffffff" />
-                                    <rect x="75" y="13" width="12" height="12" fill="#01244b" />
+                        {/* Perfectly Centered Phone Number with Balanced QR Placement */}
+                        <div className="flex items-center justify-between gap-4 pt-1">
+                            {/* Left balance spacer matching QR width */}
+                            <div className="w-16 shrink-0 hidden sm:block" />
 
-                                    <rect x="5" y="67" width="28" height="28" fill="#01244b" />
-                                    <rect x="9" y="71" width="20" height="20" fill="#ffffff" />
-                                    <rect x="13" y="75" width="12" height="12" fill="#01244b" />
-
-                                    {/* Data Pixels */}
-                                    <rect x="38" y="10" width="8" height="8" fill="#01244b" />
-                                    <rect x="52" y="16" width="8" height="8" fill="#00b6ac" />
-                                    <rect x="38" y="38" width="12" height="12" fill="#00b6ac" />
-                                    <rect x="54" y="42" width="10" height="10" fill="#01244b" />
-                                    <rect x="72" y="50" width="8" height="8" fill="#00b6ac" />
-                                    <rect x="40" y="68" width="10" height="10" fill="#01244b" />
-                                    <rect x="56" y="72" width="8" height="8" fill="#01244b" />
-                                    <rect x="70" y="80" width="12" height="12" fill="#00b6ac" />
-                                </svg>
+                            {/* Centered Phone Numbers */}
+                            <div className="flex-1 text-center">
+                                <span className={`${isLandscape ? "text-xs sm:text-sm" : "text-sm sm:text-base"} font-black uppercase tracking-wider block text-black`}>{isBn ? "যোগাযোগঃ" : "Contact / Mobile:"}</span>
+                                <div className="pt-1">{renderPhoneNumbers()}</div>
                             </div>
-                            <span className="text-[8px] font-black uppercase tracking-tighter text-slate-800 mt-1">FindBookStay</span>
-                        </div>
-                    )}
-                </div>
 
-                {/* Official FindBookStay Verification Watermark Footnote */}
-                <div className="pt-2 flex items-center justify-between text-[9px] text-muted-foreground/80 font-bold border-t border-current/10">
-                    <span className="flex items-center gap-1">
-                        <ShieldCheck className="size-3 text-emerald-600" />
-                        <span>FindBookStay টু-লেট ভেরিফাইড পোর্টাল</span>
-                    </span>
-                    <span>findbookstay.com/tolet</span>
+                            {/* Camera-Scannable FindBookStay QR Code */}
+                            {data.showQrCode && qrDataUrl ? (
+                                <div className="shrink-0 flex flex-col items-center p-1 rounded-md border border-black bg-white text-center">
+                                    <div className={`${isLandscape ? "size-12 sm:size-14" : "size-14 sm:size-16"} relative`}>
+                                        <Image src={qrDataUrl} alt="FindBookStay QR Code" width={64} height={64} className="size-full object-contain" unoptimized />
+                                    </div>
+                                    <span className="text-[6.5px] font-black uppercase tracking-tighter text-black mt-0.5 font-sans">FindBookStay</span>
+                                </div>
+                            ) : (
+                                <div className="w-16 shrink-0 hidden sm:block" />
+                            )}
+                        </div>
+
+                        {/* Micro Footer Attribution */}
+                        <div className="pt-1 flex items-center justify-between text-[7px] sm:text-[8px] font-bold text-black/50">
+                            <span>FindBookStay A4 টু-লেট নোটিস প্রিন্টার</span>
+                            <span>findbookstay.com/tolet</span>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+        </>
     );
 });
 

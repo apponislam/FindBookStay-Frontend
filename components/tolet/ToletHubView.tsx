@@ -2,7 +2,10 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useLocale } from "@/hooks/useLocale";
+import { LanguageSwitch } from "@/components/header/LanguageSwitch";
 import {
     Printer,
     Sparkles,
@@ -13,9 +16,11 @@ import {
     Search,
     MapPin,
     ArrowRight,
+    ArrowLeft,
 } from "lucide-react";
 
 export const ToletHubView = () => {
+    const t = useTranslations("Tolet");
     const { isBn, locale } = useLocale();
 
     const popularAreas = [
@@ -83,6 +88,47 @@ export const ToletHubView = () => {
 
     return (
         <div className="w-full flex flex-col bg-background">
+            {/* Top Navigation Bar with Back Button & Brand Logo */}
+            <header className="w-full h-16 border-b border-border bg-card/90 backdrop-blur-md sticky top-0 z-20 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                    <Link
+                        href={`/${locale}`}
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-border text-xs font-bold text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                        title={t("home")}
+                    >
+                        <ArrowLeft className="size-4" />
+                        <span>{t("home")}</span>
+                    </Link>
+
+                    {/* Brand Tile */}
+                    <Link href={`/${locale}`} className="flex items-center gap-2">
+                        <Image
+                            src="/findbookstay-icon.png"
+                            alt="FindBookStay"
+                            width={32}
+                            height={32}
+                            className="size-8 object-contain"
+                            priority
+                        />
+                        <span className="font-extrabold text-sm sm:text-base tracking-tight text-foreground hidden sm:inline">
+                            FindBookStay <span className="text-primary font-bold">{t("tolet")}</span>
+                        </span>
+                    </Link>
+                </div>
+
+                {/* Right CTA & Language */}
+                <div className="flex items-center gap-2.5">
+                    <LanguageSwitch variant="pills" />
+                    <Link
+                        href={`/${locale}/tolet/builder`}
+                        className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs sm:text-sm font-bold shadow-md shadow-primary/20 hover:bg-primary/95 hover:scale-102 transition-all cursor-pointer"
+                    >
+                        <Printer className="size-4" />
+                        <span>{t("createNotice")}</span>
+                    </Link>
+                </div>
+            </header>
+
             {/* Hero Section */}
             <section className="relative overflow-hidden bg-radial-[at_top] from-primary/10 via-background to-background border-b border-border py-14 sm:py-20 lg:py-24">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
@@ -123,7 +169,7 @@ export const ToletHubView = () => {
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-primary text-primary-foreground font-bold text-sm sm:text-base shadow-lg shadow-primary/25 hover:bg-primary/95 hover:scale-103 transition-all cursor-pointer"
                         >
                             <Printer className="size-5" />
-                            <span>{isBn ? "ফ্রি নোটিস তৈরি করুন" : "Create Free Notice"}</span>
+                            <span>{t("createNotice")}</span>
                             <ArrowRight className="size-4" />
                         </Link>
 
@@ -132,7 +178,7 @@ export const ToletHubView = () => {
                             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-card border border-border text-foreground font-bold text-sm sm:text-base hover:bg-muted transition-all cursor-pointer"
                         >
                             <Search className="size-4.5 text-muted-foreground" />
-                            <span>{isBn ? "ভাড়া বাসা খুঁজুন" : "Browse Rental Listings"}</span>
+                            <span>{t("browseRent")}</span>
                         </Link>
                     </div>
 
@@ -140,15 +186,15 @@ export const ToletHubView = () => {
                     <div className="mt-10 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm text-muted-foreground">
                         <span className="flex items-center gap-1.5">
                             <CheckCircle2 className="size-4 text-emerald-500" />
-                            {isBn ? "A4 সাইজ পারফেক্ট" : "A4 Print Perfect"}
+                            {t("a4Perfect")}
                         </span>
                         <span className="flex items-center gap-1.5">
                             <CheckCircle2 className="size-4 text-emerald-500" />
-                            {isBn ? "কোনো রেজিস্ট্রেশন আবশ্যক নয়" : "No Sign-Up Required"}
+                            {t("noRegistration")}
                         </span>
                         <span className="flex items-center gap-1.5">
                             <CheckCircle2 className="size-4 text-emerald-500" />
-                            {isBn ? "স্মার্ট কিউআর কোড" : "Smart QR Code Ready"}
+                            {t("smartQr")}
                         </span>
                     </div>
                 </div>
@@ -158,7 +204,7 @@ export const ToletHubView = () => {
             <section className="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center max-w-3xl mx-auto mb-12">
                     <h2 className="text-2xl sm:text-3xl font-extrabold text-foreground">
-                        {isBn ? "কেন FindBookStay টু-লেট বিল্ডার ব্যবহার করবেন?" : "Why Use FindBookStay To-Let Builder?"}
+                        {t("whyUs")}
                     </h2>
                     <p className="mt-2 text-sm sm:text-base text-muted-foreground">
                         {isBn
@@ -199,7 +245,7 @@ export const ToletHubView = () => {
                         <div>
                             <h2 className="text-xl sm:text-2xl font-extrabold text-foreground flex items-center gap-2">
                                 <MapPin className="size-5 text-primary" />
-                                <span>{isBn ? "জনপ্রিয় এলাকাগুলোতে টু-লেট" : "Popular To-Let Locations"}</span>
+                                <span>{t("popularLocations")}</span>
                             </h2>
                             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                                 {isBn
@@ -212,7 +258,7 @@ export const ToletHubView = () => {
                             href={`/${locale}/rent`}
                             className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline"
                         >
-                            <span>{isBn ? "সব এলাকা দেখুন" : "View All Locations"}</span>
+                            <span>{t("allLocations")}</span>
                             <ArrowRight className="size-4" />
                         </Link>
                     </div>
@@ -240,7 +286,7 @@ export const ToletHubView = () => {
             <section className="py-16 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-10">
                     <h2 className="text-2xl font-extrabold text-foreground">
-                        {isBn ? "সাধারণ জিজ্ঞাসা (FAQ)" : "Frequently Asked Questions"}
+                        {t("faq")}
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {isBn

@@ -2,6 +2,8 @@ export type TenantType = "family" | "bachelor" | "female" | "sublet" | "commerci
 export type PropertyType = "apartment" | "duplex" | "single_room" | "bachelor_seat" | "sublet_room" | "office";
 export type GasType = "pipeline" | "cylinder" | "none";
 export type ThemePreset = "classic_a4" | "modern_emerald" | "royal_navy" | "minimal_clean";
+export type PosterOrientation = "portrait" | "landscape";
+export type TemplateDesign = "classic_demo" | "sublet_bullets" | "bold_minimal";
 
 export interface ToletNoticeData {
     // Basic Details
@@ -59,17 +61,21 @@ export interface ToletNoticeData {
     contactTimeEn: string;
     contactTimeBn: string;
 
-    // Styling
+    // Styling & Orientation
+    orientation: PosterOrientation;
+    templateDesign: TemplateDesign;
+    doubleBorder: boolean;
     theme: ThemePreset;
     language: "bn" | "en";
     showQrCode: boolean;
+    siteUrl: string;
 }
 
 export const INITIAL_TOLET_DATA: ToletNoticeData = {
     titleEn: "TO-LET",
-    titleBn: "টু-লেট",
-    monthEn: "From 1st Next Month",
-    monthBn: "১লা তারিখ থেকে",
+    titleBn: "TO-LET",
+    monthEn: "1st January",
+    monthBn: "১লা জানুয়ারি",
     tenantType: "family",
     propertyType: "apartment",
 
@@ -95,8 +101,8 @@ export const INITIAL_TOLET_DATA: ToletNoticeData = {
 
     rentAmount: "28,000",
     rentAmountBn: "২৮,০০০",
-    serviceCharge: "3,500 (Including gas & water)",
-    serviceChargeBn: "৩,৫০০ (গ্যাস ও পানি সহ)",
+    serviceCharge: "3,500 (Water & Gas)",
+    serviceChargeBn: "৩,৫০০ (পানি ও গ্যাস সহ)",
     advanceDeposit: "2 Months",
     advanceDepositBn: "২ মাসের অগ্রিম",
     isNegotiable: true,
@@ -115,9 +121,13 @@ export const INITIAL_TOLET_DATA: ToletNoticeData = {
     contactTimeEn: "10:00 AM - 09:00 PM",
     contactTimeBn: "সকাল ১০টা - রাত ৯টা",
 
+    orientation: "portrait",
+    templateDesign: "classic_demo",
+    doubleBorder: true,
     theme: "classic_a4",
     language: "bn",
     showQrCode: true,
+    siteUrl: "https://findbookstay.com",
 };
 
 export interface ThemeConfig {

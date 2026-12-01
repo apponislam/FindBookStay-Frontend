@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;600;700;800;900&family=Noto+Sans+Bengali:wght@400;600;700;800&family=Tiro+Bangla:ital@0;1&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -245,4 +246,50 @@ html.dark,
 
 .scrollbar-thin {
   scrollbar-width: thin;
+}
+
+/* Local High-Quality Bangla Fonts */
+@font-face {
+  font-family: 'BanglaSerif';
+  src: url('/fonts/bangla/NotoSerifBengali-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BanglaSerif';
+  src: url('/fonts/bangla/NotoSerifBengali-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BanglaSans';
+  src: url('/fonts/bangla/NotoSansBengali-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'BanglaSans';
+  src: url('/fonts/bangla/NotoSansBengali-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Authentic Bangladeshi DTP / MS Word To-Let Notice Typography */
+.tolet-notice-paper {
+  font-family: 'BanglaSerif', 'SolaimanLipi', 'Kalpurush', 'Nikosh', 'SutonnyMJ', 'Vrinda', 'Times New Roman', Georgia, serif;
+}
+
+.tolet-notice-heading {
+  font-family: 'Times New Roman', Times, 'BanglaSerif', Georgia, serif;
+}
+
+.tolet-notice-sans {
+  font-family: 'BanglaSans', 'SolaimanLipi', 'Kalpurush', -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
 }
