@@ -904,5 +904,12 @@
     "sectionQr": "5. FindBookStay Smart QR Code",
     "qrDesc": "Include real scannable QR code on the poster for instant mobile scanning",
     "qrTargetUrl": "QR Code Target URL:"
+  },
+  "NotFound": {
+    "code": "404",
+    "title": "Page Not Found",
+    "description": "The page you are looking for doesn’t exist or has been moved.",
+    "backHome": "Back to Home",
+    "copyright": "© 2026 FindBookStay.com · All rights reserved."
   }
 }
