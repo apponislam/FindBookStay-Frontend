@@ -3,14 +3,7 @@ import { CommonResponse } from "../auth/authApi";
 
 // === Backend Enums & Types (synced with FindBookStay-Backend/src/app/modules/policy) ===
 
-export const POLICY_TYPES = [
-    "TERMS_AND_CONDITIONS",
-    "PRIVACY_POLICY",
-    "ABOUT_US",
-    "REFUND_POLICY",
-    "CANCELLATION_POLICY",
-    "COMMUNITY_GUIDELINES",
-] as const;
+export const POLICY_TYPES = ["TERMS_AND_CONDITIONS", "PRIVACY_POLICY", "ABOUT_US", "REFUND_POLICY", "CANCELLATION_POLICY", "COMMUNITY_GUIDELINES"] as const;
 
 export type PolicyType = (typeof POLICY_TYPES)[number] | (string & {});
 
@@ -71,13 +64,7 @@ export const policyApi = baseApi.injectEndpoints({
                       }
                     : undefined,
             }),
-            providesTags: (result) =>
-                result?.data
-                    ? [
-                          ...result.data.map((p) => ({ type: "Policy" as const, id: p._id })),
-                          { type: "Policy", id: "LIST" },
-                      ]
-                    : [{ type: "Policy", id: "LIST" }],
+            providesTags: (result) => (result?.data ? [...result.data.map((p) => ({ type: "Policy" as const, id: p._id })), { type: "Policy", id: "LIST" }] : [{ type: "Policy", id: "LIST" }]),
         }),
 
         // Public: Retrieve single active policy by type or slug
@@ -86,9 +73,7 @@ export const policyApi = baseApi.injectEndpoints({
                 url: `/policies/type/${encodeURIComponent(typeOrSlug)}`,
                 method: "GET",
             }),
-            providesTags: (result, _err, typeOrSlug) => [
-                { type: "Policy", id: result?.data?._id || typeOrSlug },
-            ],
+            providesTags: (result, _err, typeOrSlug) => [{ type: "Policy", id: result?.data?._id || typeOrSlug }],
         }),
 
         // Admin: Create or update (upsert) policy by type
@@ -128,12 +113,4 @@ export const policyApi = baseApi.injectEndpoints({
     }),
 });
 
-export const {
-    useGetAllPoliciesQuery,
-    useLazyGetAllPoliciesQuery,
-    useGetPolicyByTypeOrSlugQuery,
-    useLazyGetPolicyByTypeOrSlugQuery,
-    useUpsertPolicyMutation,
-    useUpdatePolicyByIdMutation,
-    useDeletePolicyByIdMutation,
-} = policyApi;
+export const { useGetAllPoliciesQuery, useLazyGetAllPoliciesQuery, useGetPolicyByTypeOrSlugQuery, useLazyGetPolicyByTypeOrSlugQuery, useUpsertPolicyMutation, useUpdatePolicyByIdMutation, useDeletePolicyByIdMutation } = policyApi;
