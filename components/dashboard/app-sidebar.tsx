@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Activity, BarChart3, Building, Calendar, DollarSign, Home, Hotel, LogOut, Settings, ShieldCheck, Sparkles, Star, Users } from "@/components/Icons";
+import { Activity, BarChart3, Building, Calendar, DollarSign, Home, Hotel, LogOut, MapPin, Settings, ShieldCheck, Sparkles, Star, Users } from "@/components/Icons";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "@/components/ui/sidebar";
 
 interface NavItem {
@@ -73,6 +73,11 @@ const ADMIN_OPERATIONS: NavItem[] = [
 ];
 
 const ADMIN_SYSTEM: NavItem[] = [
+    {
+        title: "Address Book",
+        url: "/dashboard/address-book",
+        icon: MapPin,
+    },
     {
         title: "Platform Settings",
         url: "/dashboard/settings",
