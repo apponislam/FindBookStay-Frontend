@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowUpDown, BadgeCheck, CheckCircle2, Download, Filter, Loader2, RefreshCw, Search, ShieldAlert, ShieldCheck, UserCheck, Users, UserX, X } from "lucide-react";
-import { UserRole } from "@/redux/features/auth/authSlice";
-import { currentToken, currentUser } from "@/redux/features/auth/authSlice";
-import { buildUsersExportUrl, TAdminListedUser, useGetAllUsersQuery, useGetUserStatsQuery } from "@/redux/features/user/userApi";
+import { ArrowUpDown, BadgeCheck, CheckCircle2, Download, Filter, RefreshCw, Search, ShieldAlert, ShieldCheck, UserCheck, Users, UserX, X } from "lucide-react";
+import { currentUser, UserRole } from "@/redux/features/auth/authSlice";
+import {
+    TAdminListedUser,
+    useGetAllUsersQuery,
+    useGetUserStatsQuery,
+} from "@/redux/features/user/userApi";
 import { useLocale } from "@/hooks/useLocale";
 import { toBengaliDigits } from "@/lib/utils";
 import { useAppSelector } from "@/redux/hooks";
@@ -15,6 +18,7 @@ import { UserEditModal } from "./UserEditModal";
 import { UserStatusModal } from "./UserStatusModal";
 import { UserPasswordModal } from "./UserPasswordModal";
 import { UserDeleteModal } from "./UserDeleteModal";
+import { UserExportModal } from "./UserExportModal";
 
 type BoolFilter = "ALL" | "true" | "false";
 type DeletedFilter = "false" | "true" | "all";
@@ -26,7 +30,6 @@ type DeletedFilter = "false" | "true" | "all";
 export const UsersView = () => {
     const { isBn } = useLocale();
     const user = useAppSelector(currentUser);
-    const token = useAppSelector(currentToken);
     const isAdmin = user?.role === "ADMIN";
 
     // Filter & Pagination state -> passed directly to GET /users
@@ -52,7 +55,7 @@ export const UsersView = () => {
     const [statusTarget, setStatusTarget] = useState<TAdminListedUser | null>(null);
     const [passwordTarget, setPasswordTarget] = useState<TAdminListedUser | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<TAdminListedUser | null>(null);
-    const [isExporting, setIsExporting] = useState(false);
+    const [exportOpen, setExportOpen] = useState(false);
     const [toastMessage, setToastMessage] = useState("");
     const [actionError, setActionError] = useState("");
 
@@ -166,47 +169,6 @@ export const UsersView = () => {
         setPage(1);
     };
 
-    const handleExportJson = async () => {
-        setIsExporting(true);
-        setActionError("");
-        try {
-            const url = buildUsersExportUrl({
-                isDeleted: deletedFilter,
-                ...(debouncedSearch && { searchTerm: debouncedSearch }),
-                ...(roleFilter !== "ALL" && { role: roleFilter }),
-                ...(activeFilter !== "ALL" && { isActive: activeFilter === "true" }),
-                ...(verifiedFilter !== "ALL" && {
-                    isEmailVerified: verifiedFilter === "true",
-                }),
-            });
-
-            const res = await fetch(url, {
-                method: "GET",
-                credentials: "include",
-                headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-            });
-
-            if (!res.ok) {
-                throw new Error(`Export failed (${res.status})`);
-            }
-
-            const blob = await res.blob();
-            const dlUrl = URL.createObjectURL(blob);
-            const anchor = document.createElement("a");
-            anchor.href = dlUrl;
-            anchor.download = `users_export_${new Date().toISOString().slice(0, 10)}.json`;
-            document.body.appendChild(anchor);
-            anchor.click();
-            anchor.remove();
-            URL.revokeObjectURL(dlUrl);
-            showToast(isBn ? "ইউজার ডেটা ডাউনলোড হয়েছে।" : "Users JSON exported successfully.");
-        } catch (err) {
-            setActionError(err instanceof Error ? err.message : "Failed to export users list.");
-        } finally {
-            setIsExporting(false);
-        }
-    };
-
     return (
         <div className="space-y-5">
             {/* Dark-Theme Friendly Header */}
@@ -218,12 +180,12 @@ export const UsersView = () => {
                             <span>{isBn ? "অ্যাকাউন্ট ও অ্যাক্সেস কন্ট্রোল" : "Accounts & Access Control"}</span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">{isBn ? "সকল ব্যবহারকারী" : "All Users"}</h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "রোল পরিবর্তন, অ্যাকাউন্ট সক্রিয়/নিষ্ক্রিয়, ডিভাইস সেশন বাতিল এবং সম্পূর্ণ ইউজার তালিকা পরিচালনা করুন।" : "Manage all user accounts, role permissions, active device sessions, and JSON exports."}</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "রোল পরিবর্তন, অ্যাকাউন্ট সক্রিয়/নিষ্ক্রিয়, ডিভাইস সেশন বাতিল এবং সম্পূর্ণ ইউজার তালিকা পরিচালনা করুন।" : "Manage all user accounts, role permissions, active device sessions, and CSV/JSON/NDJSON exports."}</p>
                     </div>
 
-                    <button type="button" disabled={!isAdmin || isExporting} onClick={handleExportJson} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
-                        {isExporting ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
-                        <span>{isBn ? "JSON এক্সপোর্ট" : "Export JSON"}</span>
+                    <button type="button" disabled={!isAdmin} onClick={() => setExportOpen(true)} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <Download className="size-4" />
+                        <span>{isBn ? "এক্সপোর্ট ডেটা" : "Export Data"}</span>
                     </button>
                 </div>
             </div>
@@ -515,6 +477,20 @@ export const UsersView = () => {
 
             {/* Delete Modal */}
             <UserDeleteModal user={deleteTarget} onClose={() => setDeleteTarget(null)} onDeleted={showToast} />
+
+            {/* Streaming Export Modal (`CSV / JSON / NDJSON`) */}
+            <UserExportModal
+                isOpen={exportOpen}
+                initialFilters={{
+                    searchTerm: debouncedSearch,
+                    role: roleFilter,
+                    active: activeFilter,
+                    verified: verifiedFilter,
+                    deleted: deletedFilter,
+                }}
+                onClose={() => setExportOpen(false)}
+                onSuccess={showToast}
+            />
         </div>
     );
 };

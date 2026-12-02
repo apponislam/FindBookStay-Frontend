@@ -111,21 +111,20 @@ export type TTerminateSessionArg = {
     deviceId: string;
 };
 
-/**
- * Resolves streaming JSON export URL (`/api/v1/users/export`) for filtered Admin user export.
- */
-export function buildUsersExportUrl(params?: Omit<TGetUsersParams, "page" | "limit" | "sortBy" | "sortOrder">): string {
-    const rawBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5075";
-    const apiBase = rawBase.endsWith("/") ? `${rawBase}api/v1` : `${rawBase}/api/v1`;
-    const sp = new URLSearchParams();
-    if (params?.isDeleted) sp.set("isDeleted", params.isDeleted);
-    if (params?.isActive !== undefined) sp.set("isActive", String(params.isActive));
-    if (params?.role) sp.set("role", params.role);
-    if (params?.isEmailVerified !== undefined) sp.set("isEmailVerified", String(params.isEmailVerified));
-    if (params?.searchTerm) sp.set("searchTerm", params.searchTerm);
-    const qs = sp.toString();
-    return qs ? `${apiBase}/users/export?${qs}` : `${apiBase}/users/export`;
-}
+export const USER_EXPORT_FORMATS = ["csv", "json", "ndjson"] as const;
+export type UserExportFormat = (typeof USER_EXPORT_FORMATS)[number];
+
+export type TExportUsersParams = {
+    format?: UserExportFormat;
+    isDeleted?: "false" | "true" | "all";
+    isActive?: boolean;
+    role?: UserRole;
+    isEmailVerified?: boolean;
+    searchTerm?: string;
+    startDate?: string;
+    endDate?: string;
+    limit?: number;
+};
 
 export const userApi = baseApi.injectEndpoints({
     overrideExisting: true,
@@ -138,6 +137,28 @@ export const userApi = baseApi.injectEndpoints({
                 credentials: "include",
             }),
             providesTags: [{ type: "User", id: "STATS" }],
+        }),
+
+        // Admin: Streaming JSON Export matching active filters (`GET /users/export`)
+        exportUsers: builder.query<string, TExportUsersParams | void>({
+            query: (params) => ({
+                url: "/users/export",
+                method: "GET",
+                params: params || undefined,
+                credentials: "include",
+                responseHandler: async (response) => {
+                    const text = await response.text();
+                    if (!response.ok) {
+                        try {
+                            return JSON.parse(text);
+                        } catch {
+                            return text;
+                        }
+                    }
+                    return text;
+                },
+            }),
+            keepUnusedDataFor: 0,
         }),
 
         // Admin: Get Paginated & Filtered Users Directory
@@ -258,6 +279,7 @@ export const userApi = baseApi.injectEndpoints({
 export const {
     useGetUserStatsQuery,
     useLazyGetUserStatsQuery,
+    useLazyExportUsersQuery,
     useGetAllUsersQuery,
     useLazyGetAllUsersQuery,
     useGetUserByIdQuery,
