@@ -60,12 +60,8 @@ const DeleteInner = ({ policy, onClose, onDeleted }: { policy: TPolicy; onClose:
 
                 <div className="p-6 space-y-4">
                     <div className="p-3.5 rounded-2xl bg-surface border border-border space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                            <PolicyTypeBadge type={policy.type} />
-                            <span className="text-[11px] font-bold text-muted-foreground">v{policy.version || "1.0"}</span>
-                        </div>
+                        <PolicyTypeBadge type={policy.type} />
                         <div className="text-sm font-bold text-foreground">{policy.title}</div>
-                        {policy.slug && <div className="text-xs text-muted-foreground font-mono">/{policy.slug}</div>}
                     </div>
 
                     {errorMessage && <div className="p-3 rounded-xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-semibold">{errorMessage}</div>}

@@ -67,7 +67,7 @@ const ADMIN_OPERATIONS: NavItem[] = [
         icon: DollarSign,
     },
     {
-        title: "Users & Host Accounts",
+        title: "All Users",
         url: "/dashboard/users",
         icon: Users,
     },

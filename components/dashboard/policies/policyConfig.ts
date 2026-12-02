@@ -91,10 +91,10 @@ export function extractPolicyEditor(user?: string | TPolicyUserRef | null): TPol
 }
 
 /**
- * Formats ISO policy effective/updated date for tables and detail views.
+ * Formats ISO policy updated date for tables and detail views.
  */
 export function formatPolicyDate(isoDate?: string, isBn = false): string {
-    if (!isoDate) return isBn ? "নির্ধারিত নয়" : "Not specified";
+    if (!isoDate) return isBn ? "অজানা" : "N/A";
     const d = new Date(isoDate);
     if (Number.isNaN(d.getTime())) return isoDate;
     return new Intl.DateTimeFormat(isBn ? "bn-BD" : "en-US", {
@@ -102,16 +102,6 @@ export function formatPolicyDate(isoDate?: string, isBn = false): string {
         month: "short",
         day: "2-digit",
     }).format(d);
-}
-
-/**
- * Converts ISO timestamp to `YYYY-MM-DD` for `<input type="date" />`.
- */
-export function toDateInputValue(isoDate?: string): string {
-    if (!isoDate) return "";
-    const d = new Date(isoDate);
-    if (Number.isNaN(d.getTime())) return "";
-    return d.toISOString().slice(0, 10);
 }
 
 /**

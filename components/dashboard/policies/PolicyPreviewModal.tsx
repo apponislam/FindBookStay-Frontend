@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import { Calendar, Edit3, FileText, Trash2, User, X } from "lucide-react";
+import { Edit3, FileText, Trash2, User, X } from "lucide-react";
 import { TPolicy } from "@/redux/features/policy/policyApi";
 import { useLocale } from "@/hooks/useLocale";
 import { extractPolicyEditor, formatPolicyDate } from "./policyConfig";
@@ -41,7 +41,6 @@ const PreviewInner = ({ policy, isAdmin, onClose, onEdit, onDelete }: { policy: 
                             <div className="flex flex-wrap items-center gap-1.5">
                                 <PolicyTypeBadge type={policy.type} />
                                 <PolicyStatusBadge isActive={policy.isActive} />
-                                <span className="px-2 py-0.5 rounded-md bg-surface-secondary border border-border text-[10px] font-extrabold text-foreground">v{policy.version || "1.0"}</span>
                             </div>
                             <h2 className="text-base font-extrabold text-foreground truncate mt-1">{policy.title}</h2>
                         </div>
@@ -53,19 +52,17 @@ const PreviewInner = ({ policy, isAdmin, onClose, onEdit, onDelete }: { policy: 
                 </div>
 
                 {/* Metadata Strip */}
-                <div className="px-6 py-2.5 border-b border-border bg-surface-secondary/50 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-muted-foreground shrink-0">
-                    {policy.slug && <span className="font-mono text-foreground">/{policy.slug}</span>}
-                    <span className="inline-flex items-center gap-1">
-                        <Calendar className="size-3.5 text-primary" />
-                        Effective: {formatPolicyDate(policy.effectiveDate, isBn)}
-                    </span>
-                    {editor && (
-                        <span className="inline-flex items-center gap-1">
-                            <User className="size-3.5 text-primary" />
-                            Updated by {editor.name}
-                        </span>
-                    )}
-                </div>
+                {(editor || policy.updatedAt) && (
+                    <div className="px-6 py-2.5 border-b border-border bg-surface-secondary/50 flex flex-wrap items-center gap-4 text-[11px] font-semibold text-muted-foreground shrink-0">
+                        {editor && (
+                            <span className="inline-flex items-center gap-1">
+                                <User className="size-3.5 text-primary" />
+                                Updated by {editor.name}
+                            </span>
+                        )}
+                        {policy.updatedAt && <span>Updated: {formatPolicyDate(policy.updatedAt, isBn)}</span>}
+                    </div>
+                )}
 
                 {/* Body Content */}
                 <div className="p-6 overflow-y-auto scrollbar-thin">

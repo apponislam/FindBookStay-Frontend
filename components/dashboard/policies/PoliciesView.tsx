@@ -112,7 +112,7 @@ export const PoliciesView = () => {
                             <span>{isBn ? "লিগ্যাল ও নীতিমালা" : "Legal & Compliance"}</span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">{isBn ? "প্ল্যাটফর্ম পলিসি ও শর্তাবলী" : "Policies & Legal Documents"}</h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "শর্তাবলী, গোপনীয়তা নীতি, রিফান্ড ও কমিউনিটি নির্দেশিকা ভার্সনসহ পরিচালনা করুন।" : "Manage Terms & Conditions, Privacy Policy, Refund Policy, and About Us with version tracking."}</p>
+                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "শর্তাবলী, গোপনীয়তা নীতি, রিফান্ড ও কমিউনিটি নির্দেশিকা সহজে পরিচালনা করুন।" : "Manage Terms & Conditions, Privacy Policy, Refund Policy, and Community Guidelines."}</p>
                     </div>
 
                     <button

@@ -82,9 +82,8 @@ export const PoliciesListCard = ({ policies, isAdmin, busyId, isLoading = false,
                 <table className="w-full text-left border-collapse">
                     <thead>
                         <tr className="border-b border-border bg-surface-secondary/35 text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                            <th className="py-3.5 px-4 sm:px-5">{isBn ? "শিরোনাম ও স্লাগ" : "Title & Slug"}</th>
+                            <th className="py-3.5 px-4 sm:px-5">{isBn ? "শিরোনাম" : "Title"}</th>
                             <th className="py-3.5 px-4">{isBn ? "ধরন ও স্ট্যাটাস" : "Type & Status"}</th>
-                            <th className="py-3.5 px-4 hidden md:table-cell">{isBn ? "ভার্সন ও কার্যকর তারিখ" : "Version & Effective"}</th>
                             <th className="py-3.5 px-4 hidden lg:table-cell">{isBn ? "সর্বশেষ আপডেট" : "Last Updated By"}</th>
                             <th className="py-3.5 px-4 sm:px-5 text-right">{isBn ? "অ্যাকশন" : "Actions"}</th>
                         </tr>
@@ -100,7 +99,6 @@ export const PoliciesListCard = ({ policies, isAdmin, busyId, isLoading = false,
                                         <button type="button" onClick={() => onPreview(policy)} className="font-bold text-foreground hover:text-primary transition-colors text-left cursor-pointer block truncate max-w-full">
                                             {policy.title}
                                         </button>
-                                        <div className="text-[11px] font-mono text-muted-foreground truncate mt-0.5">/{policy.slug || policy.type.toLowerCase().replace(/_/g, "-")}</div>
                                     </td>
 
                                     <td className="py-3.5 px-4">
@@ -108,11 +106,6 @@ export const PoliciesListCard = ({ policies, isAdmin, busyId, isLoading = false,
                                             <PolicyTypeBadge type={policy.type} />
                                             <PolicyStatusBadge isActive={policy.isActive} />
                                         </div>
-                                    </td>
-
-                                    <td className="py-3.5 px-4 hidden md:table-cell text-xs">
-                                        <div className="font-bold text-foreground">v{policy.version || "1.0"}</div>
-                                        <div className="text-[11px] text-muted-foreground mt-0.5">{formatPolicyDate(policy.effectiveDate, isBn)}</div>
                                     </td>
 
                                     <td className="py-3.5 px-4 hidden lg:table-cell text-xs">
