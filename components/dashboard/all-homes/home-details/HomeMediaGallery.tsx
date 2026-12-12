@@ -25,7 +25,7 @@ export const HomeMediaGallery = ({ title, images, videoUrl }: HomeMediaGalleryPr
     return (
         <div className="rounded-3xl bg-surface border border-border overflow-hidden shadow-xs">
             {/* Main Image Frame */}
-            <div className="relative aspect-16/9 sm:aspect-21/10 bg-surface-secondary flex items-center justify-center overflow-hidden">
+            <div className="relative aspect-video sm:aspect-21/10 bg-surface-secondary flex items-center justify-center overflow-hidden">
                 {activeUrl ? (
                     <Image src={activeUrl} alt={title} fill unoptimized className="object-cover" priority />
                 ) : (

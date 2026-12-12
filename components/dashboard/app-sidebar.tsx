@@ -7,6 +7,10 @@ import { usePathname } from "next/navigation";
 import { FileText, HelpCircle, History } from "lucide-react";
 import { Activity, BarChart3, Building, Calendar, DollarSign, Home, Hotel, LogOut, MapPin, Settings, ShieldCheck, Sparkles, Star, Users } from "@/components/Icons";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem, SidebarSeparator } from "@/components/ui/sidebar";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { currentUser, logOut } from "@/redux/features/auth/authSlice";
+import { useLogoutMutation } from "@/redux/features/auth/authApi";
+import { baseApi } from "@/redux/api/baseApi";
 
 interface NavItem {
     title: string;
@@ -113,6 +117,30 @@ const ADMIN_SYSTEM: NavItem[] = [
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     const pathname = usePathname();
+    const dispatch = useAppDispatch();
+    const user = useAppSelector(currentUser);
+    const [logoutMutation, { isLoading: isLoggingOut }] = useLogoutMutation();
+
+    const adminName = user?.name || "Admin";
+    const adminSubtitle = user?.email || "Administrator";
+    const adminInitials = adminName
+        .split(" ")
+        .filter(Boolean)
+        .map((part) => part[0])
+        .slice(0, 2)
+        .join("")
+        .toUpperCase();
+
+    const handleSignOut = async () => {
+        try {
+            await logoutMutation().unwrap();
+        } catch {
+            // Clear local auth session even if server session already expired
+        } finally {
+            dispatch(logOut());
+            dispatch(baseApi.util.resetApiState());
+        }
+    };
 
     return (
         <Sidebar className="w-64 border-r border-sidebar-border bg-sidebar" {...props}>
@@ -233,12 +261,12 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <div className="flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-sidebar-accent/50 border border-sidebar-border/60">
                     <div className="flex items-center gap-2.5 min-w-0">
                         <div className="relative shrink-0">
-                            <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shadow-xs">FB</div>
+                            <div className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shadow-xs">{adminInitials || "AD"}</div>
                             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 absolute -bottom-0.5 -right-0.5 border-2 border-sidebar" />
                         </div>
                         <div className="min-w-0">
-                            <div className="font-bold text-xs text-sidebar-foreground truncate">FindBookStay</div>
-                            <div className="text-[10px] text-muted-foreground truncate">Signed in</div>
+                            <div className="font-bold text-xs text-sidebar-foreground truncate">{adminName}</div>
+                            <div className="text-[10px] text-muted-foreground truncate">{adminSubtitle}</div>
                         </div>
                     </div>
 
@@ -246,7 +274,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                         <Link href="/dashboard/settings" className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors" title="Settings">
                             <Settings className="w-4 h-4" />
                         </Link>
-                        <button type="button" className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-sidebar-accent transition-colors cursor-pointer" title="Sign Out">
+                        <button
+                            type="button"
+                            onClick={handleSignOut}
+                            disabled={isLoggingOut}
+                            className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-sidebar-accent transition-colors cursor-pointer disabled:opacity-50"
+                            title="Sign Out"
+                            aria-label="Sign Out"
+                        >
                             <LogOut className="w-4 h-4" />
                         </button>
                     </div>
