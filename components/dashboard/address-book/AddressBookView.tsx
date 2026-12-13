@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import {
     CheckCircle2,
     Compass,
-    Filter,
     FolderTree,
     List,
     MapPin,
@@ -26,6 +25,7 @@ import { useLocale } from "@/hooks/useLocale";
 import { useAppSelector } from "@/redux/hooks";
 import { currentUser } from "@/redux/features/auth/authSlice";
 import { CustomSelect, CustomSelectOption } from "@/components/ui/custom-select";
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import {
     ADDRESS_LEVEL_CONFIG,
     flattenAddressTree,
@@ -157,41 +157,30 @@ export const AddressBookView = () => {
     };
 
     return (
-        <div className="space-y-5">
-            {/* Dark-Theme Friendly Header */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-2 max-w-2xl">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-bold">
-                            <MapPin className="size-3.5" />
-                            <span>
-                                {isBn ? "অ্যাডমিনিস্ট্রেটিভ লোকেশন মাস্টার" : "Administrative Location Master"}
-                            </span>
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                            {isBn ? "অ্যাড্রেস বুক ও লোকেশন হায়ারার্কি" : "Address Book & Location Hierarchy"}
-                        </h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                            {isBn
-                                ? "দেশ, বিভাগ, শহর, এলাকা এবং জোনগুলো গুছিয়ে রাখুন যাতে সারা প্ল্যাটফর্মের প্রপার্টি সার্চ সঠিকভাবে কাজ করে।"
-                                : "Manage countries, divisions, cities, neighborhoods, and zones directly through the backend location API."}
-                        </p>
-                    </div>
-
+        <div className="space-y-3">
+            <DashboardPageHeader
+                icon={<MapPin className="size-4" />}
+                title={isBn ? "অ্যাড্রেস বুক ও লোকেশন হায়ারার্কি" : "Address Book & Locations"}
+                subtitle={
+                    isBn
+                        ? "দেশ, বিভাগ, শহর, এলাকা এবং জোনগুলো গুছিয়ে রাখুন।"
+                        : "Countries, divisions, cities, neighborhoods & zones."
+                }
+                action={
                     <button
                         type="button"
                         onClick={() => openCreateRoot(selectedType !== "ALL" ? selectedType : "COUNTRY")}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-extrabold shadow-xs transition-all cursor-pointer shrink-0"
                     >
-                        <Plus className="size-4" />
-                        <span>{isBn ? "নতুন লোকেশন যোগ করুন" : "Add Location"}</span>
+                        <Plus className="size-3.5" />
+                        <span>{isBn ? "নতুন লোকেশন" : "Add Location"}</span>
                     </button>
-                </div>
-            </div>
+                }
+            />
 
             {/* Non-admin informational banner */}
             {!isAdmin && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2.5">
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2">
                     <ShieldAlert className="size-4 shrink-0" />
                     <span>
                         {isBn
@@ -203,45 +192,26 @@ export const AddressBookView = () => {
 
             {/* Toast Notification */}
             {toastMessage && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-2 animate-in fade-in duration-150">
+                <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-150">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>{toastMessage}</span>
                 </div>
             )}
 
-            {/* Server-Filtered Search, Parent Filter, Level Chips & View Switcher Toolbar */}
-            <div className="p-4 rounded-2xl bg-surface border border-border space-y-3">
-                <div className="flex items-center justify-between gap-2 pb-1 border-b border-border/60">
-                    <div className="flex items-center gap-2">
-                        <Filter className="size-4 text-primary" />
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">
-                            {isBn ? "লোকেশন ফিল্টার" : "Location Filters"}
-                        </span>
-                    </div>
-                    {hasBackendFilter && (
-                        <button
-                            type="button"
-                            onClick={clearFilters}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer"
-                        >
-                            <X className="size-3" />
-                            <span>{isBn ? "সব মুছুন" : "Reset Filters"}</span>
-                        </button>
-                    )}
-                </div>
-
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1">
+            {/* Compact Search, Parent Filter, Level Chips & View Switcher Toolbar */}
+            <div className="p-3 rounded-2xl bg-surface border border-border space-y-2.5">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
                         <div className="relative flex-1 max-w-md">
-                            <Search className="size-4 text-muted-foreground absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                             <input
                                 type="text"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
                                 placeholder={
-                                    isBn ? "সার্ভার থেকে লোকেশন খুঁজুন..." : "Search locations via backend API..."
+                                    isBn ? "লোকেশন খুঁজুন..." : "Search locations..."
                                 }
-                                className="w-full h-10 pl-10 pr-9 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs sm:text-sm font-medium text-foreground placeholder:text-muted-foreground"
+                                className="w-full h-9 pl-9 pr-8 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground"
                             />
                             {searchTerm && (
                                 <button
@@ -250,7 +220,7 @@ export const AddressBookView = () => {
                                         setSearchTerm("");
                                         setDebouncedSearch("");
                                     }}
-                                    className="size-6 rounded-lg hover:bg-surface-secondary flex items-center justify-center text-muted-foreground hover:text-foreground absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer"
+                                    className="size-6 rounded-lg hover:bg-surface-secondary flex items-center justify-center text-muted-foreground hover:text-foreground absolute right-1.5 top-1/2 -translate-y-1/2 cursor-pointer"
                                     aria-label="Clear search"
                                 >
                                     <X className="size-3.5" />
@@ -266,24 +236,25 @@ export const AddressBookView = () => {
                             value={selectedParentId}
                             onChange={setSelectedParentId}
                             options={parentSelectOptions}
-                            className="w-full sm:w-64"
+                            className="w-full sm:w-56"
+                            buttonClassName="h-9 px-3 text-xs"
                         />
                     </div>
 
                     <div className="flex items-center justify-between lg:justify-end gap-2 flex-wrap">
                         {/* View Switcher: Tree / Explorer Drilldown / Table */}
-                        <div className="p-1 rounded-xl bg-surface-secondary border border-border flex items-center gap-1">
+                        <div className="p-0.5 rounded-xl bg-surface-secondary border border-border flex items-center gap-0.5">
                             <button
                                 type="button"
                                 onClick={() => setViewMode("tree")}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                                     viewMode === "tree" && !hasBackendFilter
                                         ? "bg-background text-foreground border border-border/70 shadow-2xs"
                                         : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                <FolderTree className="size-3.5" />
-                                <span>{isBn ? "ট্রি ভিউ" : "Tree"}</span>
+                                <FolderTree className="size-3" />
+                                <span>{isBn ? "ট্রি" : "Tree"}</span>
                             </button>
                             <button
                                 type="button"
@@ -291,26 +262,26 @@ export const AddressBookView = () => {
                                     clearFilters();
                                     setViewMode("explorer");
                                 }}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                                     viewMode === "explorer" && !hasBackendFilter
                                         ? "bg-background text-foreground border border-border/70 shadow-2xs"
                                         : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                <Compass className="size-3.5" />
+                                <Compass className="size-3" />
                                 <span>{isBn ? "ড্রিলডাউন" : "Explorer"}</span>
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setViewMode("table")}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer ${
                                     viewMode === "table" || hasBackendFilter
                                         ? "bg-background text-foreground border border-border/70 shadow-2xs"
                                         : "text-muted-foreground hover:text-foreground"
                                 }`}
                             >
-                                <List className="size-3.5" />
-                                <span>{isBn ? "তালিকা ভিউ" : "Directory"}</span>
+                                <List className="size-3" />
+                                <span>{isBn ? "তালিকা" : "Directory"}</span>
                             </button>
                         </div>
 
@@ -318,46 +289,59 @@ export const AddressBookView = () => {
                             type="button"
                             onClick={handleRefreshAll}
                             disabled={isRefreshing}
-                            className="size-10 rounded-xl border border-border bg-background hover:bg-surface-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                            className="size-9 rounded-xl border border-border bg-background hover:bg-surface-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
                             title={isBn ? "রিফ্রেশ" : "Refresh"}
                         >
-                            <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />
+                            <RefreshCw className={`size-3.5 ${isRefreshing ? "animate-spin" : ""}`} />
                         </button>
                     </div>
                 </div>
 
                 {/* Backend AddressType Filter Pills (`GET /addresses?addressType=...`) */}
-                <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/60">
-                    <button
-                        type="button"
-                        onClick={() => setSelectedType("ALL")}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                            selectedType === "ALL"
-                                ? "bg-primary text-primary-foreground border-primary shadow-2xs"
-                                : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"
-                        }`}
-                    >
-                        {isBn ? "সবগুলো" : "All Levels"}
-                    </button>
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/60">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        <button
+                            type="button"
+                            onClick={() => setSelectedType("ALL")}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                                selectedType === "ALL"
+                                    ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                                    : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"
+                            }`}
+                        >
+                            {isBn ? "সবগুলো" : "All Levels"}
+                        </button>
 
-                    {ADMIN_ADDRESS_TYPES.map((typeKey) => {
-                        const meta = ADDRESS_LEVEL_CONFIG[typeKey];
-                        const active = selectedType === typeKey;
-                        return (
-                            <button
-                                key={typeKey}
-                                type="button"
-                                onClick={() => setSelectedType(active ? "ALL" : typeKey)}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                                    active
-                                        ? "bg-primary text-primary-foreground border-primary shadow-2xs"
-                                        : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"
-                                }`}
-                            >
-                                {isBn ? meta.pluralBn : meta.pluralEn}
-                            </button>
-                        );
-                    })}
+                        {ADMIN_ADDRESS_TYPES.map((typeKey) => {
+                            const meta = ADDRESS_LEVEL_CONFIG[typeKey];
+                            const active = selectedType === typeKey;
+                            return (
+                                <button
+                                    key={typeKey}
+                                    type="button"
+                                    onClick={() => setSelectedType(active ? "ALL" : typeKey)}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${
+                                        active
+                                            ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                                            : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"
+                                    }`}
+                                >
+                                    {isBn ? meta.pluralBn : meta.pluralEn}
+                                </button>
+                            );
+                        })}
+                    </div>
+
+                    {hasBackendFilter && (
+                        <button
+                            type="button"
+                            onClick={clearFilters}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer shrink-0"
+                        >
+                            <X className="size-3" />
+                            <span>{isBn ? "ফিল্টার মুছুন" : "Reset"}</span>
+                        </button>
+                    )}
                 </div>
             </div>
 

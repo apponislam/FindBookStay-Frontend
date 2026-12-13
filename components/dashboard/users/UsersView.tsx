@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowUpDown, BadgeCheck, CheckCircle2, Download, Filter, RefreshCw, Search, ShieldAlert, ShieldCheck, UserCheck, Users, UserX, X } from "lucide-react";
+import { ArrowUpDown, BadgeCheck, CheckCircle2, Download, RefreshCw, Search, ShieldAlert, ShieldCheck, UserCheck, Users, UserX, X } from "lucide-react";
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import { currentUser, UserRole } from "@/redux/features/auth/authSlice";
 import {
     TAdminListedUser,
@@ -170,41 +171,41 @@ export const UsersView = () => {
     };
 
     return (
-        <div className="space-y-5">
-            {/* Dark-Theme Friendly Header */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-2 max-w-2xl">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-bold">
-                            <Users className="size-3.5" />
-                            <span>{isBn ? "অ্যাকাউন্ট ও অ্যাক্সেস কন্ট্রোল" : "Accounts & Access Control"}</span>
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">{isBn ? "সকল ব্যবহারকারী" : "All Users"}</h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "রোল পরিবর্তন, অ্যাকাউন্ট সক্রিয়/নিষ্ক্রিয়, ডিভাইস সেশন বাতিল এবং সম্পূর্ণ ইউজার তালিকা পরিচালনা করুন।" : "Manage all user accounts, role permissions, active device sessions, and CSV/JSON/NDJSON exports."}</p>
-                    </div>
-
-                    <button type="button" disabled={!isAdmin} onClick={() => setExportOpen(true)} className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed">
-                        <Download className="size-4" />
-                        <span>{isBn ? "এক্সপোর্ট ডেটা" : "Export Data"}</span>
-                    </button>
-                </div>
-            </div>
-
-            {/* Real Backend User Stats (`GET /users/stats`) */}
-            {isAdmin && (
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="space-y-3">
+            <DashboardPageHeader
+                icon={<Users className="size-4" />}
+                title={isBn ? "সকল ব্যবহারকারী" : "All Users"}
+                subtitle={
+                    isBn
+                        ? "রোল, সক্রিয়তা, ডিভাইস সেশন ও এক্সপোর্ট পরিচালনা করুন।"
+                        : "Manage accounts, roles, active sessions & data exports."
+                }
+                action={
                     <button
                         type="button"
-                        onClick={() => {
-                            handleResetFilters();
-                        }}
-                        className="p-3.5 rounded-2xl bg-surface border border-border hover:border-primary/40 text-left transition-all cursor-pointer"
+                        disabled={!isAdmin}
+                        onClick={() => setExportOpen(true)}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-extrabold shadow-xs transition-all cursor-pointer shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                        <Download className="size-3.5" />
+                        <span>{isBn ? "এক্সপোর্ট" : "Export"}</span>
+                    </button>
+                }
+            />
+
+            {/* Compact Backend User Stats (`GET /users/stats`) */}
+            {isAdmin && (
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+                    <button
+                        type="button"
+                        onClick={() => handleResetFilters()}
+                        className="px-3 py-2 rounded-xl bg-surface border border-border hover:border-primary/40 text-left transition-all cursor-pointer"
                     >
                         <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
-                            <span>{isBn ? "মোট ইউজার" : "Total Users"}</span>
+                            <span>{isBn ? "মোট ইউজার" : "Total"}</span>
                             <Users className="size-3.5 text-primary" />
                         </div>
-                        <div className="text-xl font-extrabold text-foreground mt-1">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalUsers) : stats.totalUsers) : "—"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalUsers) : stats.totalUsers) : "—"}</div>
                     </button>
 
                     <button
@@ -213,13 +214,13 @@ export const UsersView = () => {
                             setActiveFilter(activeFilter === "true" ? "ALL" : "true");
                             setPage(1);
                         }}
-                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${activeFilter === "true" ? "bg-emerald-500/15 border-emerald-500" : "bg-surface border-border hover:border-emerald-500/40"}`}
+                        className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${activeFilter === "true" ? "bg-emerald-500/15 border-emerald-500" : "bg-surface border-border hover:border-emerald-500/40"}`}
                     >
                         <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
                             <span>{isBn ? "সক্রিয়" : "Active"}</span>
                             <UserCheck className="size-3.5 text-emerald-500" />
                         </div>
-                        <div className="text-xl font-extrabold text-foreground mt-1">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.activeUsers) : stats.activeUsers) : "—"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.activeUsers) : stats.activeUsers) : "—"}</div>
                     </button>
 
                     <button
@@ -228,13 +229,13 @@ export const UsersView = () => {
                             setActiveFilter(activeFilter === "false" ? "ALL" : "false");
                             setPage(1);
                         }}
-                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${activeFilter === "false" ? "bg-amber-500/15 border-amber-500" : "bg-surface border-border hover:border-amber-500/40"}`}
+                        className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${activeFilter === "false" ? "bg-amber-500/15 border-amber-500" : "bg-surface border-border hover:border-amber-500/40"}`}
                     >
                         <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
                             <span>{isBn ? "নিষ্ক্রিয়" : "Disabled"}</span>
                             <UserX className="size-3.5 text-amber-500" />
                         </div>
-                        <div className="text-xl font-extrabold text-foreground mt-1">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.disabledUsers) : stats.disabledUsers) : "—"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.disabledUsers) : stats.disabledUsers) : "—"}</div>
                     </button>
 
                     <button
@@ -243,13 +244,13 @@ export const UsersView = () => {
                             setVerifiedFilter(verifiedFilter === "true" ? "ALL" : "true");
                             setPage(1);
                         }}
-                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${verifiedFilter === "true" ? "bg-sky-500/15 border-sky-500" : "bg-surface border-border hover:border-sky-500/40"}`}
+                        className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${verifiedFilter === "true" ? "bg-sky-500/15 border-sky-500" : "bg-surface border-border hover:border-sky-500/40"}`}
                     >
                         <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
-                            <span>{isBn ? "ইমেইল ভেরিফায়েড" : "Email Verified"}</span>
+                            <span>{isBn ? "ভেরিফায়েড" : "Verified"}</span>
                             <BadgeCheck className="size-3.5 text-sky-500" />
                         </div>
-                        <div className="text-xl font-extrabold text-foreground mt-1">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.verifiedUsers) : stats.verifiedUsers) : "—"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.verifiedUsers) : stats.verifiedUsers) : "—"}</div>
                     </button>
 
                     <button
@@ -258,25 +259,25 @@ export const UsersView = () => {
                             setRoleFilter(roleFilter === "ADMIN" ? "ALL" : "ADMIN");
                             setPage(1);
                         }}
-                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${roleFilter === "ADMIN" ? "bg-primary/15 border-primary" : "bg-surface border-border hover:border-primary/40"}`}
+                        className={`px-3 py-2 rounded-xl border text-left transition-all cursor-pointer ${roleFilter === "ADMIN" ? "bg-primary/15 border-primary" : "bg-surface border-border hover:border-primary/40"}`}
                     >
                         <div className="flex items-center justify-between text-[11px] font-bold text-muted-foreground">
                             <span>{isBn ? "অ্যাডমিন" : "Admins"}</span>
                             <ShieldCheck className="size-3.5 text-primary" />
                         </div>
-                        <div className="text-xl font-extrabold text-foreground mt-1">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.adminCount) : stats.adminCount) : "—"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.adminCount) : stats.adminCount) : "—"}</div>
                     </button>
 
-                    <div className="p-3.5 rounded-2xl bg-surface border border-border">
+                    <div className="px-3 py-2 rounded-xl bg-surface border border-border">
                         <div className="text-[11px] font-bold text-muted-foreground">{isBn ? "নতুন (৩০ দিন)" : "New (30d)"}</div>
-                        <div className="text-xl font-extrabold text-foreground mt-1">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.newUsersLast30Days) : stats.newUsersLast30Days) : "—"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.newUsersLast30Days) : stats.newUsersLast30Days) : "—"}</div>
                     </div>
                 </div>
             )}
 
             {/* Admin Auth Notice */}
             {!isAdmin && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2.5">
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2">
                     <ShieldAlert className="size-4 shrink-0" />
                     <span>{isBn ? "ব্যবহারকারীর তালিকা দেখা এবং ম্যানেজ করার জন্য ADMIN অ্যাকাউন্ট লগইন থাকা প্রয়োজন।" : "Viewing and managing platform user accounts requires an active ADMIN session."}</span>
                 </div>
@@ -284,13 +285,13 @@ export const UsersView = () => {
 
             {/* Toast & Error */}
             {toastMessage && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>{toastMessage}</span>
                 </div>
             )}
             {actionError && (
-                <div className="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+                <div className="px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-between gap-2">
                     <span>{actionError}</span>
                     <button type="button" onClick={() => setActionError("")} className="size-6 rounded-lg hover:bg-red-500/20 flex items-center justify-center cursor-pointer">
                         <X className="size-3.5" />
@@ -298,49 +299,16 @@ export const UsersView = () => {
                 </div>
             )}
 
-            {/* Backend Filter Card with CustomSelect Dropdowns */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-surface border border-border space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/70">
-                    <div className="flex items-center gap-2">
-                        <Filter className="size-4 text-primary" />
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">{isBn ? "সার্ভার ফিল্টার" : "Backend Filters"}</span>
-                        {activeFilterCount > 0 && <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold">{activeFilterCount}</span>}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {activeFilterCount > 0 && (
-                            <button type="button" onClick={handleResetFilters} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer">
-                                <X className="size-3.5" />
-                                <span>{isBn ? "সব মুছুন" : "Reset Filters"}</span>
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            disabled={!isAdmin || isFetching}
-                            onClick={() => {
-                                void refetchUsers();
-                                void refetchStats();
-                            }}
-                            className="h-8 px-3 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center gap-1.5 text-xs font-bold text-foreground transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                            <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
-                            <span>{isBn ? "রিফ্রেশ" : "Refresh"}</span>
-                        </button>
-                    </div>
-                </div>
-
-                {/* Row 1: Search + Role + Status + Verification + Deleted */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                    <div className="lg:col-span-1 space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "সার্চ" : "Search"}</label>
+            {/* Compact Filter Toolbar */}
+            <div className="p-3 rounded-2xl bg-surface border border-border space-y-2.5">
+                {/* Row 1: Search + Role + Status + Email Verification + Record State + Refresh */}
+                <div className="flex flex-col xl:flex-row xl:items-center gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 flex-1">
                         <div className="relative">
                             <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={isBn ? "নাম, ইমেইল, ফোন..." : "Name, email, phone..."} className="w-full h-10 pl-9 pr-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
+                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={isBn ? "নাম, ইমেইল, ফোন..." : "Search name, email, phone..."} className="w-full h-9 pl-9 pr-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
                         </div>
-                    </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "রোল" : "Role"}</label>
                         <CustomSelect
                             ariaLabel="Filter by role"
                             value={roleFilter}
@@ -349,11 +317,9 @@ export const UsersView = () => {
                                 setPage(1);
                             }}
                             options={roleOptions}
+                            buttonClassName="h-9 px-3 text-xs"
                         />
-                    </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "অ্যাকাউন্ট অবস্থা" : "Status"}</label>
                         <CustomSelect
                             ariaLabel="Filter by account status"
                             value={activeFilter}
@@ -362,11 +328,9 @@ export const UsersView = () => {
                                 setPage(1);
                             }}
                             options={statusOptions}
+                            buttonClassName="h-9 px-3 text-xs"
                         />
-                    </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "ইমেইল ভেরিফিকেশন" : "Email Verification"}</label>
                         <CustomSelect
                             ariaLabel="Filter by email verification"
                             value={verifiedFilter}
@@ -375,11 +339,9 @@ export const UsersView = () => {
                                 setPage(1);
                             }}
                             options={verifiedOptions}
+                            buttonClassName="h-9 px-3 text-xs"
                         />
-                    </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "ডিলিটেড রেকর্ড" : "Record State"}</label>
                         <CustomSelect
                             ariaLabel="Filter deleted users"
                             value={deletedFilter}
@@ -389,14 +351,28 @@ export const UsersView = () => {
                             }}
                             options={deletedOptions}
                             align="right"
+                            buttonClassName="h-9 px-3 text-xs"
                         />
                     </div>
+
+                    <button
+                        type="button"
+                        disabled={!isAdmin || isFetching}
+                        onClick={() => {
+                            void refetchUsers();
+                            void refetchStats();
+                        }}
+                        className="size-9 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50 shrink-0 self-end xl:self-auto"
+                        title={isBn ? "রিফ্রেশ" : "Refresh"}
+                    >
+                        <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+                    </button>
                 </div>
 
-                {/* Row 2: Publisher Flag Chips + Sort Controls */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-border/70">
+                {/* Row 2: Publisher Flag Chips + Sort Controls + Reset */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2 border-t border-border/60">
                     <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-[11px] font-bold text-muted-foreground mr-1">{isBn ? "পাবলিশার ধরন:" : "Publishers:"}</span>
+                        <span className="text-[11px] font-bold text-muted-foreground mr-0.5">{isBn ? "পাবলিশার:" : "Publishers:"}</span>
                         {[
                             { label: "Home Owners", state: hasHome, toggle: () => setHasHome((v) => !v) },
                             { label: "Stay Hosts", state: hasStay, toggle: () => setHasStay((v) => !v) },
@@ -410,15 +386,20 @@ export const UsersView = () => {
                                     chip.toggle();
                                     setPage(1);
                                 }}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${chip.state ? "bg-primary text-primary-foreground border-primary shadow-2xs" : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"}`}
+                                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${chip.state ? "bg-primary text-primary-foreground border-primary shadow-2xs" : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"}`}
                             >
                                 {chip.label}
                             </button>
                         ))}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                        <span className="text-[11px] font-bold text-muted-foreground">{isBn ? "সর্টিং:" : "Sort:"}</span>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                        {activeFilterCount > 0 && (
+                            <button type="button" onClick={handleResetFilters} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer">
+                                <X className="size-3" />
+                                <span>{isBn ? "সব মুছুন" : `Reset (${activeFilterCount})`}</span>
+                            </button>
+                        )}
                         <CustomSelect
                             ariaLabel="Sort users by"
                             value={sortBy}
@@ -427,8 +408,8 @@ export const UsersView = () => {
                                 setPage(1);
                             }}
                             options={sortOptions}
-                            className="w-32"
-                            buttonClassName="h-9"
+                            className="w-28"
+                            buttonClassName="h-8 px-2.5 text-[11px]"
                             align="right"
                         />
                         <button
@@ -437,9 +418,9 @@ export const UsersView = () => {
                                 setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
                                 setPage(1);
                             }}
-                            className="h-9 px-2.5 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center gap-1 text-xs font-bold text-foreground transition-colors cursor-pointer"
+                            className="h-8 px-2 rounded-lg border border-border bg-background hover:bg-surface-secondary inline-flex items-center gap-1 text-[11px] font-bold text-foreground transition-colors cursor-pointer"
                         >
-                            <ArrowUpDown className="size-3.5 text-primary" />
+                            <ArrowUpDown className="size-3 text-primary" />
                             <span>{sortOrder === "desc" ? "DESC" : "ASC"}</span>
                         </button>
                     </div>

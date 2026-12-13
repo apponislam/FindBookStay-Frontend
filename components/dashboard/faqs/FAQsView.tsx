@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { CheckCircle2, Eye, Filter, HelpCircle, Plus, RefreshCw, Search, ShieldAlert, ThumbsUp, X } from "lucide-react";
+import { CheckCircle2, Eye, HelpCircle, Plus, RefreshCw, Search, ShieldAlert, ThumbsUp, X } from "lucide-react";
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import { FAQ_CATEGORIES, FAQCategory, TFAQ, useGetAllFAQsQuery, useGetFAQStatsQuery, useReorderFAQsMutation, useUpdateFAQMutation } from "@/redux/features/faq/faqApi";
 import { useLocale } from "@/hooks/useLocale";
 import { toBengaliDigits } from "@/lib/utils";
@@ -140,19 +141,16 @@ export const FAQsView = () => {
     };
 
     return (
-        <div className="space-y-5">
-            {/* Dark-Theme Friendly Header */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-2 max-w-2xl">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-bold">
-                            <HelpCircle className="size-3.5" />
-                            <span>{isBn ? "সহায়তা কেন্দ্র ও প্রশ্নোত্তর" : "Help Center Management"}</span>
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">{isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQs)" : "FAQs & Knowledge Base"}</h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "ক্যাটাগরি অনুযায়ী প্রশ্নোত্তর তৈরি, সাজানো এবং প্রকাশনা নিয়ন্ত্রণ করুন।" : "Create, organize, reorder, and monitor helpfulness metrics for platform FAQs."}</p>
-                    </div>
-
+        <div className="space-y-3">
+            <DashboardPageHeader
+                icon={<HelpCircle className="size-4" />}
+                title={isBn ? "সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQs)" : "FAQs & Knowledge Base"}
+                subtitle={
+                    isBn
+                        ? "ক্যাটাগরি অনুযায়ী প্রশ্নোত্তর তৈরি, সাজানো এবং প্রকাশনা নিয়ন্ত্রণ করুন।"
+                        : "Create, organize, reorder & monitor helpfulness for platform FAQs."
+                }
+                action={
                     <button
                         type="button"
                         onClick={() => {
@@ -162,54 +160,54 @@ export const FAQsView = () => {
                             });
                             setFormOpen(true);
                         }}
-                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-extrabold shadow-sm transition-all cursor-pointer shrink-0"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-extrabold shadow-xs transition-all cursor-pointer shrink-0"
                     >
-                        <Plus className="size-4" />
-                        <span>{isBn ? "নতুন FAQ যোগ করুন" : "Add FAQ"}</span>
+                        <Plus className="size-3.5" />
+                        <span>{isBn ? "নতুন FAQ" : "Add FAQ"}</span>
                     </button>
-                </div>
-            </div>
+                }
+            />
 
-            {/* Admin Stats Strip (`GET /faqs/stats`) */}
+            {/* Compact Admin Stats Strip (`GET /faqs/stats`) */}
             {isAdmin && (
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-surface border border-border flex items-center justify-between gap-2">
                         <div>
-                            <div className="text-xs font-bold text-muted-foreground">{isBn ? "মোট FAQ" : "Total FAQs"}</div>
-                            <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalFAQs) : stats.totalFAQs) : "—"}</div>
+                            <div className="text-[11px] font-bold text-muted-foreground">{isBn ? "মোট FAQ" : "Total FAQs"}</div>
+                            <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalFAQs) : stats.totalFAQs) : "—"}</div>
                         </div>
-                        <div className="size-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center">
-                            <HelpCircle className="size-5" />
+                        <div className="size-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                            <HelpCircle className="size-4" />
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-surface border border-border flex items-center justify-between gap-2">
                         <div>
-                            <div className="text-xs font-bold text-muted-foreground">{isBn ? "প্রকাশিত FAQ" : "Published"}</div>
-                            <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.activeFAQs) : stats.activeFAQs) : "—"}</div>
+                            <div className="text-[11px] font-bold text-muted-foreground">{isBn ? "প্রকাশিত" : "Published"}</div>
+                            <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.activeFAQs) : stats.activeFAQs) : "—"}</div>
                         </div>
-                        <div className="size-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                            <CheckCircle2 className="size-5" />
+                        <div className="size-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                            <CheckCircle2 className="size-4" />
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-surface border border-border flex items-center justify-between gap-2">
                         <div>
-                            <div className="text-xs font-bold text-muted-foreground">{isBn ? "মোট ভিউ" : "Total Views"}</div>
-                            <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalViews) : stats.totalViews) : "—"}</div>
+                            <div className="text-[11px] font-bold text-muted-foreground">{isBn ? "মোট ভিউ" : "Total Views"}</div>
+                            <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalViews) : stats.totalViews) : "—"}</div>
                         </div>
-                        <div className="size-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center">
-                            <Eye className="size-5" />
+                        <div className="size-8 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                            <Eye className="size-4" />
                         </div>
                     </div>
 
-                    <div className="p-4 rounded-2xl bg-surface border border-border flex items-center justify-between">
+                    <div className="px-3.5 py-2.5 rounded-xl bg-surface border border-border flex items-center justify-between gap-2">
                         <div>
-                            <div className="text-xs font-bold text-muted-foreground">{isBn ? "সহায়ক ভোট" : "Helpful Votes"}</div>
-                            <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalHelpfulVotes) : stats.totalHelpfulVotes) : "—"}</div>
+                            <div className="text-[11px] font-bold text-muted-foreground">{isBn ? "সহায়ক ভোট" : "Helpful Votes"}</div>
+                            <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.totalHelpfulVotes) : stats.totalHelpfulVotes) : "—"}</div>
                         </div>
-                        <div className="size-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                            <ThumbsUp className="size-5" />
+                        <div className="size-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                            <ThumbsUp className="size-4" />
                         </div>
                     </div>
                 </div>
@@ -217,7 +215,7 @@ export const FAQsView = () => {
 
             {/* Admin Note */}
             {!isAdmin && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2.5">
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2">
                     <ShieldAlert className="size-4 shrink-0" />
                     <span>{isBn ? "নতুন FAQ তৈরি, সম্পাদনা বা ক্রম পরিবর্তন করার জন্য ADMIN সেশন প্রয়োজন।" : "Creating, editing, reordering, or deleting FAQs requires an active ADMIN session."}</span>
                 </div>
@@ -225,13 +223,13 @@ export const FAQsView = () => {
 
             {/* Alerts */}
             {toastMessage && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-2">
+                <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>{toastMessage}</span>
                 </div>
             )}
             {actionError && (
-                <div className="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+                <div className="px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-between gap-2">
                     <span>{actionError}</span>
                     <button type="button" onClick={() => setActionError("")} className="size-6 rounded-lg hover:bg-red-500/20 flex items-center justify-center cursor-pointer">
                         <X className="size-3.5" />
@@ -239,20 +237,25 @@ export const FAQsView = () => {
                 </div>
             )}
 
-            {/* Server Filter Toolbar with CustomSelect */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-surface border border-border space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/70">
-                    <div className="flex items-center gap-2">
-                        <Filter className="size-4 text-primary" />
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">{isBn ? "সার্ভার ফিল্টার" : "Backend Filters"}</span>
-                        {activeFilterCount > 0 && <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold">{activeFilterCount}</span>}
+            {/* Compact Single-Row Filter Toolbar */}
+            <div className="p-3 rounded-2xl bg-surface border border-border">
+                <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 flex-1">
+                        <div className="relative">
+                            <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={isBn ? "প্রশ্ন / উত্তর খুঁজুন..." : "Search question, answer or tags..."} className="w-full h-9 pl-9 pr-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
+                        </div>
+
+                        <CustomSelect ariaLabel="Filter by FAQ category" value={selectedCategory} onChange={(val) => setSelectedCategory(val as FAQCategory | "ALL")} options={categoryOptions} buttonClassName="h-9 px-3 text-xs" />
+
+                        <CustomSelect ariaLabel="Filter by FAQ visibility" disabled={!isAdmin} value={visibilityFilter} onChange={(val) => setVisibilityFilter(val as VisibilityFilter)} options={visibilityOptions} align="right" buttonClassName="h-9 px-3 text-xs" />
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-end gap-1.5 shrink-0">
                         {activeFilterCount > 0 && (
-                            <button type="button" onClick={handleResetFilters} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer">
-                                <X className="size-3.5" />
-                                <span>{isBn ? "সব মুছুন" : "Reset Filters"}</span>
+                            <button type="button" onClick={handleResetFilters} className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer">
+                                <X className="size-3" />
+                                <span>{isBn ? "মুছুন" : `Reset (${activeFilterCount})`}</span>
                             </button>
                         )}
                         <button
@@ -262,31 +265,11 @@ export const FAQsView = () => {
                                 if (isAdmin) void refetchStats();
                             }}
                             disabled={isFetching}
-                            className="h-8 px-3 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center gap-1.5 text-xs font-bold text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                            className="size-9 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                            title={isBn ? "রিফ্রেশ" : "Refresh"}
                         >
                             <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
-                            <span>{isBn ? "রিফ্রেশ" : "Refresh"}</span>
                         </button>
-                    </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "প্রশ্ন / উত্তর খুঁজুন" : "Search Question, Answer or Tags"}</label>
-                        <div className="relative">
-                            <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={isBn ? "কীওয়ার্ড লিখুন..." : "Search keywords..."} className="w-full h-10 pl-9 pr-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
-                        </div>
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "ক্যাটাগরি" : "Category"}</label>
-                        <CustomSelect ariaLabel="Filter by FAQ category" value={selectedCategory} onChange={(val) => setSelectedCategory(val as FAQCategory | "ALL")} options={categoryOptions} />
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "দৃশ্যমানতা" : "Visibility"}</label>
-                        <CustomSelect ariaLabel="Filter by FAQ visibility" disabled={!isAdmin} value={visibilityFilter} onChange={(val) => setVisibilityFilter(val as VisibilityFilter)} options={visibilityOptions} />
                     </div>
                 </div>
             </div>

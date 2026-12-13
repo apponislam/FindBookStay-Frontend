@@ -2,7 +2,8 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowUpDown, BadgeCheck, Building2, CheckCircle2, Clock, Filter, Home, Plus, RefreshCw, Search, ShieldAlert, Sparkles, X } from "lucide-react";
+import { ArrowUpDown, BadgeCheck, Building2, CheckCircle2, Clock, Home, Plus, RefreshCw, Search, ShieldAlert, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { DashboardPageHeader } from "@/components/dashboard/DashboardPageHeader";
 import { AvailabilityStatus, HomeSubCategory, ListingStatus, TargetTenant, THome, useApproveOrRejectHomeMutation, useGetAllHomesQuery, useGetHomeStatsQuery, useToggleHomeFeatureMutation, useToggleHomeVerifyMutation } from "@/redux/features/home/homeApi";
 import { useLocale } from "@/hooks/useLocale";
 import { toBengaliDigits } from "@/lib/utils";
@@ -55,6 +56,7 @@ export const AllHomesView = () => {
     const [deleteTarget, setDeleteTarget] = useState<THome | null>(null);
     const [toastMessage, setToastMessage] = useState("");
     const [actionError, setActionError] = useState("");
+    const [showMoreFilters, setShowMoreFilters] = useState(false);
 
     const [approveOrReject] = useApproveOrRejectHomeMutation();
     const [toggleVerify] = useToggleHomeVerifyMutation();
@@ -178,6 +180,16 @@ export const AllHomesView = () => {
         featuredOnly ? "1" : "",
     ].filter(Boolean).length;
 
+    const advancedFilterCount = [
+        debouncedText.city,
+        debouncedText.area,
+        debouncedText.minPrice,
+        debouncedText.maxPrice,
+        bedroomsFilter !== "ALL" ? bedroomsFilter : "",
+        selectedAvailability !== "ALL" ? selectedAvailability : "",
+        selectedTenant !== "ALL" ? selectedTenant : "",
+    ].filter(Boolean).length;
+
     const showToast = (msg: string) => {
         setActionError("");
         setToastMessage(msg);
@@ -243,42 +255,39 @@ export const AllHomesView = () => {
     };
 
     return (
-        <div className="space-y-5">
-            {/* Dark-Theme Friendly Header */}
-            <div className="p-5 sm:p-6 rounded-3xl bg-surface border border-border shadow-xs">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="space-y-2 max-w-2xl">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-bold">
-                            <Building2 className="size-3.5" />
-                            <span>{isBn ? "রেন্টাল প্রপার্টি ম্যানেজমেন্ট" : "Homes Inventory & Moderation"}</span>
-                        </div>
-                        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">{isBn ? "সকল বাসা ও অ্যাপার্টমেন্ট" : "All Homes & Rentals"}</h1>
-                        <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{isBn ? "নতুন জমা দেওয়া বাসাগুলো যাচাই ও অনুমোদন করুন এবং ফিল্টারের মাধ্যমে সব লিস্টিং পরিচালনা করুন।" : "Review pending rental submissions, manage verification & featured badges, and inspect full listing specs."}</p>
-                    </div>
-
-                    <Link href="/post-listing/rent" className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs sm:text-sm font-extrabold shadow-sm transition-all shrink-0">
-                        <Plus className="size-4" />
-                        <span>{isBn ? "নতুন বাসা যুক্ত করুন" : "Post New Home"}</span>
+        <div className="space-y-3">
+            <DashboardPageHeader
+                icon={<Building2 className="size-4" />}
+                title={isBn ? "সকল বাসা ও অ্যাপার্টমেন্ট" : "All Homes & Rentals"}
+                subtitle={
+                    isBn
+                        ? "বাসা যাচাই, অনুমোদন এবং সব রেন্টাল লিস্টিং পরিচালনা করুন।"
+                        : "Review pending rental submissions, verification & featured status."
+                }
+                action={
+                    <Link href="/post-listing/rent" className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-extrabold shadow-xs transition-all shrink-0">
+                        <Plus className="size-3.5" />
+                        <span>{isBn ? "নতুন বাসা" : "Post Home"}</span>
                     </Link>
-                </div>
-            </div>
+                }
+            />
 
-            {/* Real Backend Stats Strip (`GET /homes/stats`) */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            {/* Compact Stats Strip (`GET /homes/stats`) */}
+            <div className="grid grid-cols-3 gap-2.5">
                 <button
                     type="button"
                     onClick={() => {
                         setSelectedStatus("ALL");
                         setPage(1);
                     }}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${selectedStatus === "ALL" ? "bg-primary/10 border-primary shadow-2xs" : "bg-surface border-border hover:border-primary/40"}`}
+                    className={`px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${selectedStatus === "ALL" ? "bg-primary/10 border-primary shadow-2xs" : "bg-surface border-border hover:border-primary/40"}`}
                 >
-                    <div>
-                        <div className="text-xs font-bold text-muted-foreground">{isBn ? "মোট বাসা" : "Total Listings"}</div>
-                        <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.total) : stats.total) : "—"}</div>
+                    <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-muted-foreground truncate">{isBn ? "মোট বাসা" : "Total Listings"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.total) : stats.total) : "—"}</div>
                     </div>
-                    <div className="size-10 rounded-xl bg-primary/15 text-primary flex items-center justify-center">
-                        <Home className="size-5" />
+                    <div className="size-8 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0">
+                        <Home className="size-4" />
                     </div>
                 </button>
 
@@ -288,14 +297,14 @@ export const AllHomesView = () => {
                         setSelectedStatus("ACTIVE");
                         setPage(1);
                     }}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${selectedStatus === "ACTIVE" ? "bg-emerald-500/15 border-emerald-500 shadow-2xs" : "bg-surface border-border hover:border-emerald-500/40"}`}
+                    className={`px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${selectedStatus === "ACTIVE" ? "bg-emerald-500/15 border-emerald-500 shadow-2xs" : "bg-surface border-border hover:border-emerald-500/40"}`}
                 >
-                    <div>
-                        <div className="text-xs font-bold text-muted-foreground">{isBn ? "সক্রিয় (লাইভ)" : "Active & Live"}</div>
-                        <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.active) : stats.active) : "—"}</div>
+                    <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-muted-foreground truncate">{isBn ? "সক্রিয় (লাইভ)" : "Active & Live"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.active) : stats.active) : "—"}</div>
                     </div>
-                    <div className="size-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
-                        <CheckCircle2 className="size-5" />
+                    <div className="size-8 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <CheckCircle2 className="size-4" />
                     </div>
                 </button>
 
@@ -305,21 +314,21 @@ export const AllHomesView = () => {
                         setSelectedStatus("PENDING_APPROVAL");
                         setPage(1);
                     }}
-                    className={`p-4 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between ${selectedStatus === "PENDING_APPROVAL" ? "bg-amber-500/15 border-amber-500 shadow-2xs" : "bg-surface border-border hover:border-amber-500/40"}`}
+                    className={`px-3.5 py-2.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${selectedStatus === "PENDING_APPROVAL" ? "bg-amber-500/15 border-amber-500 shadow-2xs" : "bg-surface border-border hover:border-amber-500/40"}`}
                 >
-                    <div>
-                        <div className="text-xs font-bold text-muted-foreground">{isBn ? "অনুমোদনের অপেক্ষায়" : "Pending Approval"}</div>
-                        <div className="text-2xl font-extrabold text-foreground mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.pendingApproval) : stats.pendingApproval) : "—"}</div>
+                    <div className="min-w-0">
+                        <div className="text-[11px] font-bold text-muted-foreground truncate">{isBn ? "অনুমোদনের অপেক্ষায়" : "Pending Approval"}</div>
+                        <div className="text-lg font-extrabold text-foreground leading-tight mt-0.5">{isStatsLoading ? "..." : stats ? (isBn ? toBengaliDigits(stats.pendingApproval) : stats.pendingApproval) : "—"}</div>
                     </div>
-                    <div className="size-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                        <Clock className="size-5" />
+                    <div className="size-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Clock className="size-4" />
                     </div>
                 </button>
             </div>
 
             {/* Non-admin note */}
             {!isAdmin && (
-                <div className="p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2.5">
+                <div className="px-3.5 py-2.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-semibold flex items-center gap-2">
                     <ShieldAlert className="size-4 shrink-0" />
                     <span>{isBn ? "পেন্ডিং/ড্রাফট বাসা দেখা এবং অনুমোদন/যাচাই করার জন্য ADMIN সেশন প্রয়োজন।" : "Viewing non-active listings and performing approve/reject/verify moderation requires an ADMIN session."}</span>
                 </div>
@@ -327,13 +336,13 @@ export const AllHomesView = () => {
 
             {/* Toast & Action Error */}
             {toastMessage && (
-                <div className="p-3.5 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs sm:text-sm font-bold flex items-center gap-2 animate-in fade-in duration-150">
+                <div className="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold flex items-center gap-2 animate-in fade-in duration-150">
                     <CheckCircle2 className="size-4 shrink-0" />
                     <span>{toastMessage}</span>
                 </div>
             )}
             {actionError && (
-                <div className="p-3.5 rounded-2xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs sm:text-sm font-bold flex items-center justify-between gap-2">
+                <div className="px-3.5 py-2.5 rounded-xl bg-red-500/15 border border-red-500/30 text-red-700 dark:text-red-300 text-xs font-bold flex items-center justify-between gap-2">
                     <span>{actionError}</span>
                     <button type="button" onClick={() => setActionError("")} className="size-6 rounded-lg hover:bg-red-500/20 flex items-center justify-center cursor-pointer">
                         <X className="size-3.5" />
@@ -341,49 +350,16 @@ export const AllHomesView = () => {
                 </div>
             )}
 
-            {/* Server Filter Toolbar with CustomSelect Dropdowns */}
-            <div className="p-4 sm:p-5 rounded-3xl bg-surface border border-border space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-border/70">
-                    <div className="flex items-center gap-2">
-                        <Filter className="size-4 text-primary" />
-                        <span className="text-xs font-extrabold uppercase tracking-wider text-foreground">{isBn ? "সার্ভার ফিল্টার" : "Backend Filters"}</span>
-                        {activeFilterCount > 0 && <span className="px-2 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold">{activeFilterCount}</span>}
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        {activeFilterCount > 0 && (
-                            <button type="button" onClick={handleResetFilters} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer">
-                                <X className="size-3.5" />
-                                <span>{isBn ? "সব মুছুন" : "Reset Filters"}</span>
-                            </button>
-                        )}
-                        <button
-                            type="button"
-                            onClick={() => {
-                                void refetchHomes();
-                                void refetchStats();
-                            }}
-                            disabled={isFetching}
-                            className="h-8 px-3 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center gap-1.5 text-xs font-bold text-foreground transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                            <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
-                            <span>{isBn ? "রিফ্রেশ" : "Refresh"}</span>
-                        </button>
-                    </div>
-                </div>
-
-                {/* Filter Grid Row 1 */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "সার্চ" : "Search"}</label>
-                        <div className="relative">
+            {/* Compact Filter Toolbar with Collapsible Advanced Filters */}
+            <div className="p-3 rounded-2xl bg-surface border border-border space-y-2.5">
+                {/* Primary Controls Row */}
+                <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
+                        <div className="relative flex-1 max-w-md">
                             <Search className="size-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={isBn ? "শিরোনাম বা বিবরণ..." : "Search title or keywords..."} className="w-full h-10 pl-9 pr-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
+                            <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder={isBn ? "শিরোনাম বা বিবরণ খুঁজুন..." : "Search title or keywords..."} className="w-full h-9 pl-9 pr-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
                         </div>
-                    </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "ক্যাটাগরি" : "Category"}</label>
                         <CustomSelect
                             ariaLabel="Filter by category"
                             value={selectedCategory}
@@ -392,60 +368,70 @@ export const AllHomesView = () => {
                                 setPage(1);
                             }}
                             options={categoryOptions}
+                            className="w-full sm:w-44"
+                            buttonClassName="h-9 px-3 text-xs"
                         />
                     </div>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "উপলভ্যতা" : "Availability"}</label>
+                    <div className="flex flex-wrap items-center gap-1.5">
                         <CustomSelect
-                            ariaLabel="Filter by availability"
-                            value={selectedAvailability}
+                            ariaLabel="Sort field"
+                            value={sortBy}
                             onChange={(val) => {
-                                setSelectedAvailability(val as AvailabilityStatus | "ALL");
+                                setSortBy(val as "createdAt" | "price" | "viewsCount" | "sizeSqFt");
                                 setPage(1);
                             }}
-                            options={availabilityOptions}
+                            options={sortOptions}
+                            align="right"
+                            className="w-32"
+                            buttonClassName="h-9 px-2.5 text-xs"
                         />
-                    </div>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
+                                setPage(1);
+                            }}
+                            className="size-9 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center justify-center text-foreground transition-colors cursor-pointer shrink-0"
+                            title="Toggle sort order"
+                        >
+                            <ArrowUpDown className="size-3.5 text-primary" />
+                        </button>
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "ভাড়াটিয়ার ধরন" : "Target Tenant"}</label>
-                        <CustomSelect
-                            ariaLabel="Filter by target tenant"
-                            value={selectedTenant}
-                            onChange={(val) => {
-                                setSelectedTenant(val as TargetTenant | "ALL");
-                                setPage(1);
+                        <button
+                            type="button"
+                            onClick={() => setShowMoreFilters((v) => !v)}
+                            className={`h-9 px-3 rounded-xl border text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${showMoreFilters || advancedFilterCount > 0 ? "bg-primary/10 border-primary/40 text-primary" : "bg-background border-border text-foreground hover:bg-surface-secondary"}`}
+                        >
+                            <SlidersHorizontal className="size-3.5" />
+                            <span>{isBn ? "আরো ফিল্টার" : "More Filters"}</span>
+                            {advancedFilterCount > 0 && (
+                                <span className="px-1.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] leading-none">{advancedFilterCount}</span>
+                            )}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => {
+                                void refetchHomes();
+                                void refetchStats();
                             }}
-                            options={tenantOptions}
-                        />
+                            disabled={isFetching}
+                            className="size-9 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer disabled:opacity-50"
+                            title={isBn ? "রিফ্রেশ" : "Refresh"}
+                        >
+                            <RefreshCw className={`size-3.5 ${isFetching ? "animate-spin" : ""}`} />
+                        </button>
                     </div>
                 </div>
 
-                {/* Filter Grid Row 2 */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "শহর (City)" : "City"}</label>
-                        <input type="text" value={cityTerm} onChange={(e) => setCityTerm(e.target.value)} placeholder="e.g. Dhaka" className="w-full h-10 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "এলাকা (Area)" : "Area"}</label>
-                        <input type="text" value={areaTerm} onChange={(e) => setAreaTerm(e.target.value)} placeholder="e.g. Bashundhara" className="w-full h-10 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "সর্বনিম্ন ভাড়া" : "Min Price"}</label>
-                        <input type="number" min={0} value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder="৳ 0" className="w-full h-10 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "সর্বোচ্চ ভাড়া" : "Max Price"}</label>
-                        <input type="number" min={0} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="৳ 100000" className="w-full h-10 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
-                    </div>
-
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "বেডরুম" : "Bedrooms"}</label>
+                {/* Collapsible Secondary Filters */}
+                {(showMoreFilters || advancedFilterCount > 0) && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2 pt-2 border-t border-border/60">
+                        <input type="text" value={cityTerm} onChange={(e) => setCityTerm(e.target.value)} placeholder={isBn ? "শহর (যেমন: Dhaka)" : "City (e.g. Dhaka)"} className="w-full h-9 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
+                        <input type="text" value={areaTerm} onChange={(e) => setAreaTerm(e.target.value)} placeholder={isBn ? "এলাকা (Area)" : "Area (e.g. Banani)"} className="w-full h-9 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
+                        <input type="number" min={0} value={minPrice} onChange={(e) => setMinPrice(e.target.value)} placeholder={isBn ? "সর্বনিম্ন ৳" : "Min Price ৳"} className="w-full h-9 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
+                        <input type="number" min={0} value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder={isBn ? "সর্বোচ্চ ৳" : "Max Price ৳"} className="w-full h-9 px-3 rounded-xl bg-input border border-border focus:border-primary outline-none text-xs font-medium text-foreground placeholder:text-muted-foreground" />
                         <CustomSelect
                             ariaLabel="Filter by bedrooms"
                             value={bedroomsFilter}
@@ -454,40 +440,34 @@ export const AllHomesView = () => {
                                 setPage(1);
                             }}
                             options={bedroomOptions}
+                            buttonClassName="h-9 px-2.5 text-xs"
+                        />
+                        <CustomSelect
+                            ariaLabel="Filter by availability"
+                            value={selectedAvailability}
+                            onChange={(val) => {
+                                setSelectedAvailability(val as AvailabilityStatus | "ALL");
+                                setPage(1);
+                            }}
+                            options={availabilityOptions}
+                            buttonClassName="h-9 px-2.5 text-xs"
+                        />
+                        <CustomSelect
+                            ariaLabel="Filter by target tenant"
+                            value={selectedTenant}
+                            onChange={(val) => {
+                                setSelectedTenant(val as TargetTenant | "ALL");
+                                setPage(1);
+                            }}
+                            options={tenantOptions}
+                            align="right"
+                            buttonClassName="h-9 px-2.5 text-xs"
                         />
                     </div>
+                )}
 
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-muted-foreground block">{isBn ? "সর্টিং" : "Sort By"}</label>
-                        <div className="flex items-center gap-1.5">
-                            <CustomSelect
-                                ariaLabel="Sort field"
-                                value={sortBy}
-                                onChange={(val) => {
-                                    setSortBy(val as "createdAt" | "price" | "viewsCount" | "sizeSqFt");
-                                    setPage(1);
-                                }}
-                                options={sortOptions}
-                                align="right"
-                                className="flex-1"
-                            />
-                            <button
-                                type="button"
-                                onClick={() => {
-                                    setSortOrder((prev) => (prev === "desc" ? "asc" : "desc"));
-                                    setPage(1);
-                                }}
-                                className="h-10 px-2.5 rounded-xl border border-border bg-background hover:bg-surface-secondary inline-flex items-center justify-center text-xs font-bold text-foreground transition-colors cursor-pointer shrink-0"
-                                title="Toggle sort order"
-                            >
-                                <ArrowUpDown className="size-3.5 text-primary" />
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Status Pills + Flag Chips */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pt-2 border-t border-border/70">
+                {/* Status Pills + Flag Chips + Inline Reset */}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 pt-2 border-t border-border/60">
                     <div className="flex flex-wrap items-center gap-1.5">
                         <button
                             type="button"
@@ -495,9 +475,9 @@ export const AllHomesView = () => {
                                 setSelectedStatus("ALL");
                                 setPage(1);
                             }}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${selectedStatus === "ALL" ? "bg-primary text-primary-foreground border-primary shadow-2xs" : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"}`}
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${selectedStatus === "ALL" ? "bg-primary text-primary-foreground border-primary shadow-2xs" : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"}`}
                         >
-                            {isBn ? "সব স্ট্যাটাস" : "All Statuses"}
+                            {isBn ? "সব স্ট্যাটাস" : "All"}
                         </button>
 
                         {HOME_LISTING_STATUSES.map((st) => {
@@ -511,7 +491,7 @@ export const AllHomesView = () => {
                                         setSelectedStatus(active ? "ALL" : st);
                                         setPage(1);
                                     }}
-                                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${active ? "bg-primary text-primary-foreground border-primary shadow-2xs" : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"}`}
+                                    className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${active ? "bg-primary text-primary-foreground border-primary shadow-2xs" : "bg-background border-border text-muted-foreground hover:text-foreground hover:bg-surface-secondary"}`}
                                 >
                                     {isBn ? cfg.labelBn : cfg.labelEn}
                                 </button>
@@ -519,17 +499,17 @@ export const AllHomesView = () => {
                         })}
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                         <button
                             type="button"
                             onClick={() => {
                                 setVerifiedOnly((v) => !v);
                                 setPage(1);
                             }}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${verifiedOnly ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300" : "bg-background border-border text-muted-foreground hover:text-foreground"}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${verifiedOnly ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-300" : "bg-background border-border text-muted-foreground hover:text-foreground"}`}
                         >
-                            <BadgeCheck className="size-3.5" />
-                            <span>{isBn ? "শুধু ভেরিফায়েড" : "Verified Only"}</span>
+                            <BadgeCheck className="size-3" />
+                            <span>{isBn ? "ভেরিফায়েড" : "Verified"}</span>
                         </button>
 
                         <button
@@ -538,11 +518,18 @@ export const AllHomesView = () => {
                                 setFeaturedOnly((v) => !v);
                                 setPage(1);
                             }}
-                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${featuredOnly ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300" : "bg-background border-border text-muted-foreground hover:text-foreground"}`}
+                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-all cursor-pointer ${featuredOnly ? "bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300" : "bg-background border-border text-muted-foreground hover:text-foreground"}`}
                         >
-                            <Sparkles className="size-3.5" />
-                            <span>{isBn ? "শুধু ফিচার্ড" : "Featured Only"}</span>
+                            <Sparkles className="size-3" />
+                            <span>{isBn ? "ফিচার্ড" : "Featured"}</span>
                         </button>
+
+                        {activeFilterCount > 0 && (
+                            <button type="button" onClick={handleResetFilters} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold text-primary hover:bg-primary/10 transition-colors cursor-pointer">
+                                <X className="size-3" />
+                                <span>{isBn ? "মুছুন" : `Reset (${activeFilterCount})`}</span>
+                            </button>
+                        )}
                     </div>
                 </div>
             </div>
