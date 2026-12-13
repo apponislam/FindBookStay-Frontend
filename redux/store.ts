@@ -7,7 +7,7 @@ import authReducer from "./features/auth/authSlice";
 const persistConfigure = {
     key: "auth",
     storage,
-    whitelist: ["user", "token"],
+    whitelist: ["user", "token", "deviceId"],
 };
 
 const persistAuthReducer = persistReducer(persistConfigure, authReducer);

@@ -153,11 +153,11 @@ const UserMenu = ({ isAuthenticated, user, onLogout, favoritesCount, isOpen, onT
 
                         {/* 3. Card Inner Content */}
                         <div className="relative z-10 bg-white dark:bg-card rounded-[15px] p-3 ring-1 ring-black/5 dark:ring-white/10 max-h-[82vh] sm:max-h-none overflow-y-auto scrollbar-thin">
-                            {/* Profile Header Card */}
-                            <div className="p-3 mb-2 rounded-xl bg-surface-secondary border border-border/70 flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-3 min-w-0">
+                            {/* Profile Header Card -> Clickable Link to /profile */}
+                            <div className="p-2.5 mb-2 rounded-xl bg-surface-secondary border border-border/70 hover:border-accent/50 transition-all flex items-center justify-between gap-2 group">
+                                <Link href="/profile" onClick={onClose} className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
                                     <div className="relative size-11 shrink-0">
-                                        <div className="relative size-full rounded-full bg-linear-to-tr from-primary to-accent text-white flex items-center justify-center text-sm font-bold shadow-xs overflow-hidden">
+                                        <div className="relative size-full rounded-full bg-linear-to-tr from-primary to-accent text-white flex items-center justify-center text-sm font-bold shadow-xs overflow-hidden ring-2 ring-transparent group-hover:ring-accent/40 transition-all">
                                             {user?.profileImage ? (
                                                 <Image src={getImageUrl(user.profileImage)} alt={displayName} fill sizes="44px" className="rounded-full object-cover" />
                                             ) : (
@@ -166,10 +166,13 @@ const UserMenu = ({ isAuthenticated, user, onLogout, favoritesCount, isOpen, onT
                                         </div>
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <h4 className="text-[13.5px] font-bold text-foreground truncate">{displayName}</h4>
+                                        <div className="flex items-center gap-1.5">
+                                            <h4 className="text-[13.5px] font-bold text-foreground group-hover:text-primary truncate transition-colors">{displayName}</h4>
+                                            <ChevronRight className="size-3.5 text-muted-foreground opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all shrink-0" />
+                                        </div>
                                         {displayEmail && <p className="text-[11.5px] text-muted-foreground truncate mt-0.5">{displayEmail}</p>}
                                     </div>
-                                </div>
+                                </Link>
                                 {/* Mobile Close Button */}
                                 <button
                                     type="button"
@@ -244,7 +247,7 @@ const UserMenu = ({ isAuthenticated, user, onLogout, favoritesCount, isOpen, onT
                                     <span className="px-2 py-0.5 rounded-full bg-accent/15 text-accent text-[10px] font-bold border border-accent/20">{favoritesCount}</span>
                                 </Link>
 
-                                <Link href="/account/settings" onClick={onClose} className="cursor-pointer group flex items-center justify-between p-2 rounded-xl text-xs font-semibold text-foreground hover:bg-surface-secondary hover:text-primary transition-all duration-150">
+                                <Link href="/profile?tab=security" onClick={onClose} className="cursor-pointer group flex items-center justify-between p-2 rounded-xl text-xs font-semibold text-foreground hover:bg-surface-secondary hover:text-primary transition-all duration-150">
                                     <span className="flex items-center gap-2.5">
                                         <div className="size-8 rounded-lg bg-surface-secondary text-primary group-hover:bg-primary group-hover:text-primary-foreground flex items-center justify-center transition-all duration-200 shadow-2xs">
                                             <Settings className="size-4" />

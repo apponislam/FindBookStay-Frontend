@@ -15,6 +15,7 @@ import TurnstileWidget from "./TurnstileWidget";
 import { useLoginMutation } from "@/redux/features/auth/authApi";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { redirectPath, setUser } from "@/redux/features/auth/authSlice";
+import { syncStoredDeviceId } from "@/lib/device";
 import { useLocale } from "@/hooks/useLocale";
 
 // Zod Schema for Login Form
@@ -80,10 +81,12 @@ export const LoginForm = ({ onSuccess, redirectUrl }: LoginFormProps) => {
             }).unwrap();
 
             if (res.data?.user && res.data?.accessToken) {
+                const syncedDeviceId = syncStoredDeviceId(res.data.deviceId);
                 dispatch(
                     setUser({
                         user: res.data.user,
                         token: res.data.accessToken,
+                        deviceId: syncedDeviceId ?? res.data.deviceId ?? null,
                     })
                 );
 

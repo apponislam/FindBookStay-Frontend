@@ -47,6 +47,7 @@ export type TUser = {
 type TAuthState = {
     user: null | TUser;
     token: null | string;
+    deviceId: null | string;
     redirectPath: string | null;
     justLoggedIn: boolean;
 };
@@ -54,6 +55,7 @@ type TAuthState = {
 const initialState: TAuthState = {
     user: null,
     token: null,
+    deviceId: null,
     redirectPath: null,
     justLoggedIn: false,
 };
@@ -62,9 +64,15 @@ const authSlice = createSlice({
     name: "auth",
     initialState,
     reducers: {
-        setUser: (state, action: PayloadAction<{ user: TUser; token: string }>) => {
+        setUser: (
+            state,
+            action: PayloadAction<{ user: TUser; token: string; deviceId?: string | null }>
+        ) => {
             state.user = action.payload.user;
             state.token = action.payload.token;
+            if (action.payload.deviceId !== undefined) {
+                state.deviceId = action.payload.deviceId;
+            }
             state.justLoggedIn = true;
         },
         updateUserState: (state, action: PayloadAction<Partial<TUser>>) => {
@@ -75,6 +83,8 @@ const authSlice = createSlice({
         logOut: (state) => {
             state.user = null;
             state.token = null;
+            state.deviceId = null;
+            state.justLoggedIn = false;
         },
         setRedirectPath: (state, action: PayloadAction<string | null>) => {
             state.redirectPath = action.payload;
@@ -90,5 +100,6 @@ export default authSlice.reducer;
 
 export const currentToken = (state: RootState) => state.auth.token;
 export const currentUser = (state: RootState) => state.auth.user;
+export const currentDeviceId = (state: RootState) => state.auth.deviceId;
 export const redirectPath = (state: RootState) => state.auth.redirectPath;
 export const justLoggedIn = (state: RootState) => state.auth.justLoggedIn;

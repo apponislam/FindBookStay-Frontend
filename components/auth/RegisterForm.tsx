@@ -7,30 +7,17 @@ import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import {
-    ArrowRight,
-    User,
-    Mail,
-    Phone,
-    MapPin,
-    Building,
-    Gift,
-    Lock,
-    Camera,
-    Trash2,
-} from "lucide-react";
+import { ArrowRight, User, Mail, Phone, MapPin, Building, Gift, Lock, Camera, Trash2 } from "lucide-react";
 import AuthHeader from "./AuthHeader";
 import AuthInput from "./AuthInput";
 import AuthCheckbox from "./AuthCheckbox";
 import AuthButton from "./AuthButton";
 import AuthFooterLink from "./AuthFooterLink";
 import { cn, compressImage } from "@/lib/utils";
-import {
-    useRegisterMutation,
-    useLazyValidateReferralCodeQuery,
-} from "@/redux/features/auth/authApi";
+import { useRegisterMutation, useLazyValidateReferralCodeQuery } from "@/redux/features/auth/authApi";
 import { useAppDispatch } from "@/redux/hooks";
 import { setUser } from "@/redux/features/auth/authSlice";
+import { syncStoredDeviceId } from "@/lib/device";
 import { useLocale } from "@/hooks/useLocale";
 
 interface RegisterFormProps {
@@ -41,47 +28,22 @@ interface RegisterFormProps {
 const registerSchema = z
     .object({
         profileImage: z.string().optional(),
-        name: z
-            .string()
-            .trim()
-            .min(2, "Name must be at least 2 characters")
-            .max(60, "Name cannot exceed 60 characters"),
-        email: z
-            .string()
-            .trim()
-            .min(1, "Email is required")
-            .email("Enter a valid email address"),
+        name: z.string().trim().min(2, "Name must be at least 2 characters").max(60, "Name cannot exceed 60 characters"),
+        email: z.string().trim().min(1, "Email is required").email("Enter a valid email address"),
         phone: z
             .string()
             .trim()
             .min(6, "Phone number is required")
-            .regex(
-                /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]{6,15}$/,
-                "Enter a valid phone number"
-            ),
-        street: z
-            .string()
-            .trim()
-            .min(2, "Street address / area is required"),
-        city: z
-            .string()
-            .trim()
-            .min(2, "City is required"),
+            .regex(/^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]{6,15}$/, "Enter a valid phone number"),
+        street: z.string().trim().min(2, "Street address / area is required"),
+        city: z.string().trim().min(2, "City is required"),
         state: z.string().trim().optional(),
         zipCode: z.string().trim().optional(),
-        country: z
-            .string()
-            .trim()
-            .min(2, "Country is required"),
+        country: z.string().trim().min(2, "Country is required"),
         referralCode: z.string().trim().optional(),
-        password: z
-            .string()
-            .min(8, "Password must be at least 8 characters")
-            .regex(/[0-9]/, "Password must contain at least 1 number"),
+        password: z.string().min(8, "Password must be at least 8 characters").regex(/[0-9]/, "Password must contain at least 1 number"),
         confirmPassword: z.string().min(1, "Please confirm your password"),
-        agreeToTerms: z
-            .boolean()
-            .refine((val) => val === true, "Must accept terms of service"),
+        agreeToTerms: z.boolean().refine((val) => val === true, "Must accept terms of service"),
     })
     .refine((data) => data.password === data.confirmPassword, {
         message: "Passwords do not match",
@@ -153,9 +115,7 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
             setValue("profileImage", compressedBase64, { shouldValidate: true });
         } catch {
             setError("profileImage", {
-                message: isBn
-                    ? "ছবি প্রক্রিয়াকরণ ব্যর্থ হয়েছে। অন্য ছবি দিন।"
-                    : "Failed to process image. Please try another.",
+                message: isBn ? "ছবি প্রক্রিয়াকরণ ব্যর্থ হয়েছে। অন্য ছবি দিন।" : "Failed to process image. Please try another.",
             });
         }
     };
@@ -221,11 +181,13 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
             }).unwrap();
 
             if (res.data?.user) {
+                const syncedDeviceId = syncStoredDeviceId(res.data.deviceId);
                 dispatch(
                     setUser({
                         user: res.data.user,
                         token: res.data.accessToken || "",
-                    })
+                        deviceId: syncedDeviceId ?? res.data.deviceId ?? null,
+                    }),
                 );
             }
 
@@ -238,200 +200,73 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
             router.push(`/auth/verify-email?email=${encodeURIComponent(cleanEmail)}${redirectParam}`);
         } catch (err: unknown) {
             const apiError = err as { data?: { message?: string }; error?: string };
-            const errorMessage =
-                apiError?.data?.message ||
-                apiError?.error ||
-                (isBn
-                    ? "অ্যাকাউন্ট তৈরি ব্যর্থ হয়েছে। তথ্য পরীক্ষা করে আবার চেষ্টা করুন।"
-                    : "Failed to create account. Please verify details and try again.");
+            const errorMessage = apiError?.data?.message || apiError?.error || (isBn ? "অ্যাকাউন্ট তৈরি ব্যর্থ হয়েছে। তথ্য পরীক্ষা করে আবার চেষ্টা করুন।" : "Failed to create account. Please verify details and try again.");
             setError("root", { message: errorMessage });
         }
     };
 
     return (
         <div className="w-full animate-in fade-in duration-150">
-            <AuthHeader
-                category={isBn ? "বিনামূল্যে নিবন্ধন" : "Create Account"}
-                title={isBn ? "আপনার অ্যাকাউন্ট তৈরি করুন" : "Join FindBookStay"}
-                subtitle={
-                    isBn
-                        ? "অ্যাকাউন্ট খুলতে নিচের প্রয়োজনীয় তথ্যগুলো পূরণ করুন।"
-                        : "Fill in your details below to create your free account."
-                }
-            />
+            <AuthHeader category={isBn ? "বিনামূল্যে নিবন্ধন" : "Create Account"} title={isBn ? "আপনার অ্যাকাউন্ট তৈরি করুন" : "Join FindBookStay"} subtitle={isBn ? "অ্যাকাউন্ট খুলতে নিচের প্রয়োজনীয় তথ্যগুলো পূরণ করুন।" : "Fill in your details below to create your free account."} />
 
-            {errors.root?.message && (
-                <div className="mb-3 p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive font-medium animate-in fade-in duration-150">
-                    {errors.root.message}
-                </div>
-            )}
+            {errors.root?.message && <div className="mb-3 p-2.5 rounded-lg bg-destructive/10 border border-destructive/20 text-xs text-destructive font-medium animate-in fade-in duration-150">{errors.root.message}</div>}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-3" noValidate>
                 {/* Profile Photo Uploader */}
                 <div className="flex items-center gap-3.5 py-1">
                     <div className="relative group shrink-0">
-                        <div
-                            className={cn(
-                                "relative size-16 rounded-full flex items-center justify-center overflow-hidden bg-surface-secondary shadow-2xs transition-colors",
-                                imagePreview
-                                    ? "border-2 border-primary/50"
-                                    : "border-2 border-dashed border-border group-hover:border-primary"
-                            )}
-                        >
-                            {imagePreview ? (
-                                <Image
-                                    src={imagePreview}
-                                    alt="Profile Preview"
-                                    fill
-                                    sizes="64px"
-                                    unoptimized
-                                    className="object-cover rounded-full"
-                                />
-                            ) : (
-                                <User className="size-6 text-text-secondary" />
-                            )}
+                        <div className={cn("relative size-16 rounded-full flex items-center justify-center overflow-hidden bg-surface-secondary shadow-2xs transition-colors", imagePreview ? "border-2 border-primary/50" : "border-2 border-dashed border-border group-hover:border-primary")}>
+                            {imagePreview ? <Image src={imagePreview} alt="Profile Preview" fill sizes="64px" unoptimized className="object-cover rounded-full" /> : <User className="size-6 text-text-secondary" />}
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => fileInputRef.current?.click()}
-                            className="cursor-pointer absolute -bottom-0.5 -right-0.5 size-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs hover:bg-primary-hover transition-colors ring-2 ring-background z-10"
-                            title={isBn ? "ছবি আপলোড করুন" : "Upload photo"}
-                        >
+                        <button type="button" onClick={() => fileInputRef.current?.click()} className="cursor-pointer absolute -bottom-0.5 -right-0.5 size-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-xs hover:bg-primary-hover transition-colors ring-2 ring-background z-10" title={isBn ? "ছবি আপলোড করুন" : "Upload photo"}>
                             <Camera className="size-3" />
                         </button>
                     </div>
 
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleImageChange}
-                        className="hidden"
-                    />
+                    <input ref={fileInputRef} type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
 
                     <div className="space-y-0.5">
-                        <div className="text-xs font-semibold text-foreground">
-                            {isBn ? "প্রোফাইল ছবি (ঐচ্ছিক)" : "Profile Photo (Optional)"}
-                        </div>
+                        <div className="text-xs font-semibold text-foreground">{isBn ? "প্রোফাইল ছবি (ঐচ্ছিক)" : "Profile Photo (Optional)"}</div>
                         <div className="flex items-center gap-2">
-                            <button
-                                type="button"
-                                onClick={() => fileInputRef.current?.click()}
-                                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
-                            >
-                                {imagePreview
-                                    ? (isBn ? "ছবি পরিবর্তন করুন" : "Change Photo")
-                                    : (isBn ? "ছবি নির্বাচন করুন" : "Upload Photo")}
+                            <button type="button" onClick={() => fileInputRef.current?.click()} className="text-[11px] font-semibold text-primary hover:underline cursor-pointer">
+                                {imagePreview ? (isBn ? "ছবি পরিবর্তন করুন" : "Change Photo") : isBn ? "ছবি নির্বাচন করুন" : "Upload Photo"}
                             </button>
                             {imagePreview && (
                                 <>
                                     <span className="text-text-secondary text-xs">•</span>
-                                    <button
-                                        type="button"
-                                        onClick={handleRemoveImage}
-                                        className="text-[11px] font-semibold text-destructive hover:underline cursor-pointer inline-flex items-center gap-0.5"
-                                    >
+                                    <button type="button" onClick={handleRemoveImage} className="text-[11px] font-semibold text-destructive hover:underline cursor-pointer inline-flex items-center gap-0.5">
                                         <Trash2 className="size-3" />
                                         <span>{isBn ? "মুছে ফেলুন" : "Remove"}</span>
                                     </button>
                                 </>
                             )}
                         </div>
-                        {errors.profileImage && (
-                            <p className="text-[11px] text-destructive">{errors.profileImage.message}</p>
-                        )}
+                        {errors.profileImage && <p className="text-[11px] text-destructive">{errors.profileImage.message}</p>}
                     </div>
                 </div>
 
                 {/* Full Name */}
-                <AuthInput
-                    label={isBn ? "আপনার পুরো নাম" : "Full Name"}
-                    type="text"
-                    placeholder={isBn ? "যেমন: তানভীর আহমেদ" : "e.g. Alex Tan"}
-                    icon={User}
-                    error={errors.name ? (isBn ? "নাম কমপক্ষে ২ অক্ষরের হতে হবে" : errors.name.message) : undefined}
-                    required
-                    autoComplete="name"
-                    {...register("name")}
-                />
+                <AuthInput label={isBn ? "আপনার পুরো নাম" : "Full Name"} type="text" placeholder={isBn ? "যেমন: তানভীর আহমেদ" : "e.g. Alex Tan"} icon={User} error={errors.name ? (isBn ? "নাম কমপক্ষে ২ অক্ষরের হতে হবে" : errors.name.message) : undefined} required autoComplete="name" {...register("name")} />
 
                 {/* Email Address */}
-                <AuthInput
-                    label={isBn ? "ইমেইল ঠিকানা" : "Email Address"}
-                    type="email"
-                    placeholder="name@example.com"
-                    icon={Mail}
-                    error={errors.email ? (isBn ? "সঠিক ইমেইল ঠিকানা দিন" : errors.email.message) : undefined}
-                    required
-                    autoComplete="email"
-                    {...register("email")}
-                />
+                <AuthInput label={isBn ? "ইমেইল ঠিকানা" : "Email Address"} type="email" placeholder="name@example.com" icon={Mail} error={errors.email ? (isBn ? "সঠিক ইমেইল ঠিকানা দিন" : errors.email.message) : undefined} required autoComplete="email" {...register("email")} />
 
                 {/* Phone Number */}
-                <AuthInput
-                    label={isBn ? "মোবাইল নম্বর" : "Phone Number"}
-                    type="tel"
-                    placeholder="+880 1700-000000"
-                    icon={Phone}
-                    error={errors.phone ? (isBn ? "সঠিক মোবাইল নম্বর দিন" : errors.phone.message) : undefined}
-                    required
-                    autoComplete="tel"
-                    {...register("phone")}
-                />
+                <AuthInput label={isBn ? "মোবাইল নম্বর" : "Phone Number"} type="tel" placeholder="+880 1700-000000" icon={Phone} error={errors.phone ? (isBn ? "সঠিক মোবাইল নম্বর দিন" : errors.phone.message) : undefined} required autoComplete="tel" {...register("phone")} />
 
                 {/* Street / Road Address */}
-                <AuthInput
-                    label={isBn ? "রাস্তা / এলাকা / হোল্ডিং ঠিকানা" : "Street / Road / Area Address"}
-                    type="text"
-                    placeholder={isBn ? "যেমন: রোড নং ৪, বাড়ি ১২, ধানমন্ডি" : "e.g. 123 Main St, Apt 4B"}
-                    icon={MapPin}
-                    error={errors.street ? (isBn ? "ঠিকানা প্রদান আবশ্যক" : errors.street.message) : undefined}
-                    required
-                    autoComplete="street-address"
-                    {...register("street")}
-                />
+                <AuthInput label={isBn ? "রাস্তা / এলাকা / হোল্ডিং ঠিকানা" : "Street / Road / Area Address"} type="text" placeholder={isBn ? "যেমন: রোড নং ৪, বাড়ি ১২, ধানমন্ডি" : "e.g. 123 Main St, Apt 4B"} icon={MapPin} error={errors.street ? (isBn ? "ঠিকানা প্রদান আবশ্যক" : errors.street.message) : undefined} required autoComplete="street-address" {...register("street")} />
 
                 {/* City & State / Division Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <AuthInput
-                        label={isBn ? "শহর / জেলা" : "City"}
-                        type="text"
-                        placeholder={isBn ? "যেমন: ঢাকা" : "e.g. Dhaka"}
-                        icon={Building}
-                        error={errors.city ? (isBn ? "শহরের নাম আবশ্যক" : errors.city.message) : undefined}
-                        required
-                        autoComplete="address-level2"
-                        {...register("city")}
-                    />
-                    <AuthInput
-                        label={isBn ? "বিভাগ (ঐচ্ছিক)" : "State / Division (Optional)"}
-                        type="text"
-                        placeholder={isBn ? "যেমন: ঢাকা বিভাগ" : "e.g. Dhaka"}
-                        error={errors.state?.message}
-                        autoComplete="address-level1"
-                        {...register("state")}
-                    />
+                    <AuthInput label={isBn ? "শহর / জেলা" : "City"} type="text" placeholder={isBn ? "যেমন: ঢাকা" : "e.g. Dhaka"} icon={Building} error={errors.city ? (isBn ? "শহরের নাম আবশ্যক" : errors.city.message) : undefined} required autoComplete="address-level2" {...register("city")} />
+                    <AuthInput label={isBn ? "বিভাগ (ঐচ্ছিক)" : "State / Division (Optional)"} type="text" placeholder={isBn ? "যেমন: ঢাকা বিভাগ" : "e.g. Dhaka"} error={errors.state?.message} autoComplete="address-level1" {...register("state")} />
                 </div>
 
                 {/* Postal Code & Country Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <AuthInput
-                        label={isBn ? "পোস্টাল কোড (ঐচ্ছিক)" : "Postal / Zip Code (Optional)"}
-                        type="text"
-                        placeholder="1212"
-                        error={errors.zipCode?.message}
-                        autoComplete="postal-code"
-                        {...register("zipCode")}
-                    />
-                    <AuthInput
-                        label={isBn ? "দেশ" : "Country"}
-                        type="text"
-                        placeholder={isBn ? "যেমন: বাংলাদেশ" : "e.g. Bangladesh"}
-                        error={errors.country ? (isBn ? "দেশের নাম আবশ্যক" : errors.country.message) : undefined}
-                        required
-                        autoComplete="country-name"
-                        {...register("country")}
-                    />
+                    <AuthInput label={isBn ? "পোস্টাল কোড (ঐচ্ছিক)" : "Postal / Zip Code (Optional)"} type="text" placeholder="1212" error={errors.zipCode?.message} autoComplete="postal-code" {...register("zipCode")} />
+                    <AuthInput label={isBn ? "দেশ" : "Country"} type="text" placeholder={isBn ? "যেমন: বাংলাদেশ" : "e.g. Bangladesh"} error={errors.country ? (isBn ? "দেশের নাম আবশ্যক" : errors.country.message) : undefined} required autoComplete="country-name" {...register("country")} />
                 </div>
 
                 {/* Optional Referral Code */}
@@ -445,30 +280,14 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
                         error={errors.referralCode?.message}
                         rightElement={
                             referralCodeValue.trim() ? (
-                                <button
-                                    type="button"
-                                    onClick={handleCheckReferral}
-                                    disabled={isValidatingReferral}
-                                    className="text-[11px] font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50"
-                                >
-                                    {isValidatingReferral
-                                        ? (isBn ? "যাচাই হচ্ছে..." : "Checking...")
-                                        : (isBn ? "যাচাই করুন" : "Validate")}
+                                <button type="button" onClick={handleCheckReferral} disabled={isValidatingReferral} className="text-[11px] font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50">
+                                    {isValidatingReferral ? (isBn ? "যাচাই হচ্ছে..." : "Checking...") : isBn ? "যাচাই করুন" : "Validate"}
                                 </button>
                             ) : null
                         }
                         {...register("referralCode")}
                     />
-                    {referralStatus && (
-                        <p
-                            className={cn(
-                                "text-[11px] font-medium px-1",
-                                referrerInfo ? "text-primary" : "text-destructive"
-                            )}
-                        >
-                            {referralStatus}
-                        </p>
-                    )}
+                    {referralStatus && <p className={cn("text-[11px] font-medium px-1", referrerInfo ? "text-primary" : "text-destructive")}>{referralStatus}</p>}
                 </div>
 
                 {/* Create Password */}
@@ -489,54 +308,23 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
                         <div>
                             <div className="grid grid-cols-4 gap-1 h-1">
                                 {[1, 2, 3, 4].map((level) => (
-                                    <div
-                                        key={level}
-                                        className={cn(
-                                            "rounded-full h-full transition-colors",
-                                            passwordScore >= level
-                                                ? passwordScore <= 1
-                                                    ? "bg-destructive"
-                                                    : passwordScore === 2
-                                                    ? "bg-warning"
-                                                    : "bg-success"
-                                                : "bg-border"
-                                        )}
-                                    />
+                                    <div key={level} className={cn("rounded-full h-full transition-colors", passwordScore >= level ? (passwordScore <= 1 ? "bg-destructive" : passwordScore === 2 ? "bg-warning" : "bg-success") : "bg-border")} />
                                 ))}
                             </div>
-                            <p className="text-[10px] text-text-secondary mt-1">
-                                {passwordScore <= 1
-                                    ? (isBn ? "দুর্বল পাসওয়ার্ড" : "Weak password")
-                                    : passwordScore === 2
-                                    ? (isBn ? "মাঝারি পাসওয়ার্ড" : "Medium strength")
-                                    : passwordScore === 3
-                                    ? (isBn ? "শক্তিশালী পাসওয়ার্ড" : "Strong password")
-                                    : (isBn ? "খুব শক্তিশালী পাসওয়ার্ড" : "Very strong password")}
-                            </p>
+                            <p className="text-[10px] text-text-secondary mt-1">{passwordScore <= 1 ? (isBn ? "দুর্বল পাসওয়ার্ড" : "Weak password") : passwordScore === 2 ? (isBn ? "মাঝারি পাসওয়ার্ড" : "Medium strength") : passwordScore === 3 ? (isBn ? "শক্তিশালী পাসওয়ার্ড" : "Strong password") : isBn ? "খুব শক্তিশালী পাসওয়ার্ড" : "Very strong password"}</p>
                         </div>
                     )}
                 </div>
 
                 {/* Confirm Password */}
-                <AuthInput
-                    label={isBn ? "পাসওয়ার্ড নিশ্চিত করুন" : "Confirm Password"}
-                    type="password"
-                    placeholder={isBn ? "পুনরায় পাসওয়ার্ড লিখুন" : "Re-type your password"}
-                    icon={Lock}
-                    error={errors.confirmPassword ? (isBn ? "উভয় পাসওয়ার্ড মিলতে হবে" : errors.confirmPassword.message) : undefined}
-                    required
-                    autoComplete="new-password"
-                    {...register("confirmPassword")}
-                />
+                <AuthInput label={isBn ? "পাসওয়ার্ড নিশ্চিত করুন" : "Confirm Password"} type="password" placeholder={isBn ? "পুনরায় পাসওয়ার্ড লিখুন" : "Re-type your password"} icon={Lock} error={errors.confirmPassword ? (isBn ? "উভয় পাসওয়ার্ড মিলতে হবে" : errors.confirmPassword.message) : undefined} required autoComplete="new-password" {...register("confirmPassword")} />
 
                 {/* Terms of Service Checkbox */}
                 <div className="pt-1">
                     <AuthCheckbox
                         id="agree-terms"
                         checked={Boolean(agreeToTermsValue)}
-                        onChange={(checked) =>
-                            setValue("agreeToTerms", checked, { shouldValidate: true })
-                        }
+                        onChange={(checked) => setValue("agreeToTerms", checked, { shouldValidate: true })}
                         error={errors.agreeToTerms ? (isBn ? "শর্তাবলীতে সম্মতি আবশ্যক" : errors.agreeToTerms.message) : undefined}
                         label={
                             <span>
@@ -572,22 +360,14 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
 
                 {/* Submit Button */}
                 <div className="pt-2">
-                    <AuthButton
-                        type="submit"
-                        isLoading={isSubmitting}
-                        icon={<ArrowRight className="size-3.5" />}
-                    >
+                    <AuthButton type="submit" isLoading={isSubmitting} icon={<ArrowRight className="size-3.5" />}>
                         {isBn ? "অ্যাকাউন্ট তৈরি করুন" : "Create Account"}
                     </AuthButton>
                 </div>
             </form>
 
             <div className="pt-3 border-t border-border mt-4">
-                <AuthFooterLink
-                    promptText={isBn ? "ইতিমধ্যে একটি অ্যাকাউন্ট আছে?" : "Already have an account?"}
-                    linkText={isBn ? "লগইন করুন" : "Sign in"}
-                    href="/auth/login"
-                />
+                <AuthFooterLink promptText={isBn ? "ইতিমধ্যে একটি অ্যাকাউন্ট আছে?" : "Already have an account?"} linkText={isBn ? "লগইন করুন" : "Sign in"} href="/auth/login" />
             </div>
         </div>
     );

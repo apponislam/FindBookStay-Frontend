@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
     ChevronDown,
+    ChevronRight,
     X,
     Plus,
     Heart,
@@ -183,8 +184,12 @@ const MobileDrawer = ({
                     <div className="p-4 bg-surface/50">
                         {isAuthenticated ? (
                             <div className="space-y-3">
-                                {/* Profile Card */}
-                                <div className="flex items-center gap-3 p-3 rounded-2xl bg-surface-secondary border border-border/80">
+                                {/* Profile Card -> Clickable Link to /profile */}
+                                <Link
+                                    href="/profile"
+                                    onClick={onClose}
+                                    className="flex items-center gap-3 p-3 rounded-2xl bg-surface-secondary border border-border/80 hover:border-accent/50 transition-all group cursor-pointer"
+                                >
                                     <div className="relative size-11 shrink-0">
                                         <div className="relative size-full rounded-full bg-linear-to-tr from-primary to-accent text-white flex items-center justify-center text-sm font-bold shadow-2xs overflow-hidden">
                                             {user?.profileImage ? (
@@ -201,12 +206,13 @@ const MobileDrawer = ({
                                         </div>
                                     </div>
                                     <div className="min-w-0 flex-1">
-                                        <h4 className="text-[13.5px] font-bold text-foreground truncate">{displayName}</h4>
+                                        <h4 className="text-[13.5px] font-bold text-foreground group-hover:text-primary truncate transition-colors">{displayName}</h4>
                                         {displayEmail && (
                                             <p className="text-[11.5px] text-muted-foreground truncate mt-0.5">{displayEmail}</p>
                                         )}
                                     </div>
-                                </div>
+                                    <ChevronRight className="size-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all shrink-0" />
+                                </Link>
 
                                 {/* Quick Action Stat Pills */}
                                 <div className="grid grid-cols-3 gap-2">
@@ -362,7 +368,7 @@ const MobileDrawer = ({
                                     <span>{tUser("myListings")}</span>
                                 </Link>
                                 <Link
-                                    href="/account/settings"
+                                    href="/profile?tab=security"
                                     onClick={onClose}
                                     className="cursor-pointer flex items-center gap-2.5 text-xs font-medium text-foreground p-2 rounded-lg hover:bg-surface-secondary transition-colors"
                                 >

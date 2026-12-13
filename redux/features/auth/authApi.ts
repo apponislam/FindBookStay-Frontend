@@ -1,5 +1,6 @@
 import { baseApi } from "../../api/baseApi";
 import { TAddress, TUser, UserRole } from "./authSlice";
+import { getOrCreateDeviceId } from "@/lib/device";
 
 // Standard Common API Response wrapper matching backend sendResponse format
 export type CommonResponse<T = null> = {
@@ -9,16 +10,28 @@ export type CommonResponse<T = null> = {
     data: T;
 };
 
-// Authentication Data (User + Access Token)
+// Authentication Data (User + Access Token + Device ID)
 export type TAuthResponseData = {
     user: TUser;
     accessToken: string;
+    deviceId?: string;
+};
+
+// Active Device Session item from `GET /auth/sessions`
+export type TUserSession = {
+    deviceId: string;
+    userAgent: string;
+    ipAddress: string;
+    lastUsedAt: string;
+    isTrusted: boolean;
+    isCurrentDevice: boolean;
 };
 
 // Login Request
 export type TLoginRequest = {
     email: string;
     password: string;
+    deviceId?: string;
 };
 
 // Register Request
@@ -32,6 +45,7 @@ export type TRegisterRequest = {
     presentAddress?: TAddress;
     permanentAddress?: TAddress;
     referredBy?: string | null;
+    deviceId?: string;
 };
 
 // Referral Validation Response
@@ -114,23 +128,31 @@ export const authApi = baseApi.injectEndpoints({
     endpoints: (builder) => ({
         // === Core Authentication ===
         login: builder.mutation<CommonResponse<TAuthResponseData>, TLoginRequest>({
-            query: (userInfo) => ({
-                url: "/auth/login",
-                method: "POST",
-                body: userInfo,
-                credentials: "include",
-            }),
-            invalidatesTags: ["User"],
+            query: (userInfo) => {
+                const deviceId = userInfo.deviceId || getOrCreateDeviceId();
+                return {
+                    url: "/auth/login",
+                    method: "POST",
+                    body: deviceId ? { ...userInfo, deviceId } : userInfo,
+                    headers: deviceId ? { "x-device-id": deviceId } : undefined,
+                    credentials: "include",
+                };
+            },
+            invalidatesTags: ["User", "Session"],
         }),
 
         register: builder.mutation<CommonResponse<TAuthResponseData>, TRegisterRequest>({
-            query: (userInfo) => ({
-                url: "/auth/register",
-                method: "POST",
-                body: userInfo,
-                credentials: "include",
-            }),
-            invalidatesTags: ["User"],
+            query: (userInfo) => {
+                const deviceId = userInfo.deviceId || getOrCreateDeviceId();
+                return {
+                    url: "/auth/register",
+                    method: "POST",
+                    body: deviceId ? { ...userInfo, deviceId } : userInfo,
+                    headers: deviceId ? { "x-device-id": deviceId } : undefined,
+                    credentials: "include",
+                };
+            },
+            invalidatesTags: ["User", "Session"],
         }),
 
         refreshToken: builder.mutation<CommonResponse<TAuthResponseData>, void | { refreshToken?: string }>({
@@ -218,7 +240,7 @@ export const authApi = baseApi.injectEndpoints({
             providesTags: ["User"],
         }),
 
-        updateProfile: builder.mutation<CommonResponse<TUser>, TUpdateProfileRequest>({
+        updateProfile: builder.mutation<CommonResponse<TUser>, TUpdateProfileRequest | FormData>({
             query: (body) => ({
                 url: "/auth/profile",
                 method: "PATCH",
@@ -263,6 +285,37 @@ export const authApi = baseApi.injectEndpoints({
             }),
         }),
 
+        // === Active Device Sessions ===
+        getMySessions: builder.query<CommonResponse<TUserSession[]>, void>({
+            query: () => ({
+                url: "/auth/sessions",
+                method: "GET",
+                credentials: "include",
+            }),
+            providesTags: ["Session"],
+        }),
+
+        terminateMySession: builder.mutation<
+            CommonResponse<{ message?: string; deviceId: string; remainingSessions: number }>,
+            string
+        >({
+            query: (deviceId) => ({
+                url: `/auth/sessions/${encodeURIComponent(deviceId)}`,
+                method: "DELETE",
+                credentials: "include",
+            }),
+            invalidatesTags: ["Session"],
+        }),
+
+        terminateAllMySessions: builder.mutation<CommonResponse<{ message?: string }>, void>({
+            query: () => ({
+                url: "/auth/sessions/terminate-all",
+                method: "POST",
+                credentials: "include",
+            }),
+            invalidatesTags: ["Session"],
+        }),
+
         deleteAccount: builder.mutation<CommonResponse<null>, void>({
             query: () => ({
                 url: "/auth/me",
@@ -296,5 +349,8 @@ export const {
     useVerifyNewEmailQuery,
     useLazyVerifyNewEmailQuery,
     useResendEmailUpdateMutation,
+    useGetMySessionsQuery,
+    useTerminateMySessionMutation,
+    useTerminateAllMySessionsMutation,
     useDeleteAccountMutation,
 } = authApi;
