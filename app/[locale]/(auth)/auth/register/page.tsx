@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import RegisterForm from "@/components/auth/RegisterForm";
 
@@ -8,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function RegisterPage() {
-    return <RegisterForm />;
+    return (
+        <Suspense fallback={<div className="h-96 rounded-2xl bg-surface/50 animate-pulse" />}>
+            <RegisterForm />
+        </Suspense>
+    );
 }

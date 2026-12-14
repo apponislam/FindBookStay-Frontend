@@ -44,6 +44,7 @@ export type TRegisterRequest = {
     profileImage?: string;
     presentAddress?: TAddress;
     permanentAddress?: TAddress;
+    referralCode?: string;
     referredBy?: string | null;
     deviceId?: string;
 };

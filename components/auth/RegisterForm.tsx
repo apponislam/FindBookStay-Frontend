@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -14,7 +14,11 @@ import AuthCheckbox from "./AuthCheckbox";
 import AuthButton from "./AuthButton";
 import AuthFooterLink from "./AuthFooterLink";
 import { cn, compressImage } from "@/lib/utils";
-import { useRegisterMutation, useLazyValidateReferralCodeQuery } from "@/redux/features/auth/authApi";
+import {
+    useLazyValidateReferralCodeQuery,
+    useRegisterMutation,
+    useValidateReferralCodeQuery,
+} from "@/redux/features/auth/authApi";
 import { useAppDispatch } from "@/redux/hooks";
 import { setUser } from "@/redux/features/auth/authSlice";
 import { syncStoredDeviceId } from "@/lib/device";
@@ -55,16 +59,42 @@ type RegisterFormData = z.infer<typeof registerSchema>;
 export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps) => {
     const { isBn } = useLocale();
     const router = useRouter();
+    const searchParams = useSearchParams();
     const dispatch = useAppDispatch();
+
+    const queryReferralCode = useMemo(
+        () =>
+            (
+                searchParams.get("referral") ||
+                searchParams.get("ref") ||
+                searchParams.get("code") ||
+                ""
+            )
+                .trim()
+                .toUpperCase(),
+        [searchParams]
+    );
 
     const [imagePreview, setImagePreview] = useState<string | null>(null);
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [registerMutation] = useRegisterMutation();
-    const [triggerValidateReferral, { isFetching: isValidatingReferral }] = useLazyValidateReferralCodeQuery();
+    const [triggerValidateReferral, { isFetching: isValidatingManual }] =
+        useLazyValidateReferralCodeQuery();
 
-    const [referrerInfo, setReferrerInfo] = useState<{ id: string; name: string } | null>(null);
-    const [referralStatus, setReferralStatus] = useState<string | null>(null);
+    const {
+        data: queryReferralRes,
+        isFetching: isValidatingQueryReferral,
+        isError: isQueryReferralError,
+    } = useValidateReferralCodeQuery(queryReferralCode, {
+        skip: !queryReferralCode,
+    });
+
+    const [manualReferralResult, setManualReferralResult] = useState<{
+        code: string;
+        referrer: { id: string; name: string } | null;
+        status: string;
+    } | null>(null);
 
     const {
         register,
@@ -85,7 +115,7 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
             state: "",
             zipCode: "",
             country: "Bangladesh",
-            referralCode: "",
+            referralCode: queryReferralCode,
             password: "",
             confirmPassword: "",
             agreeToTerms: false,
@@ -96,6 +126,50 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
     const passwordValue = useWatch({ control, name: "password" }) || "";
     const agreeToTermsValue = useWatch({ control, name: "agreeToTerms" });
     const referralCodeValue = useWatch({ control, name: "referralCode" }) || "";
+    const normalizedInputReferral = referralCodeValue.trim().toUpperCase();
+
+    const isValidatingReferral =
+        isValidatingManual ||
+        (Boolean(queryReferralCode) &&
+            normalizedInputReferral === queryReferralCode &&
+            isValidatingQueryReferral);
+
+    const activeManualMatch =
+        manualReferralResult && manualReferralResult.code === normalizedInputReferral
+            ? manualReferralResult
+            : null;
+
+    const queryMatchedValid =
+        Boolean(queryReferralCode) &&
+        normalizedInputReferral === queryReferralCode &&
+        queryReferralRes?.data?.valid;
+
+    const referrerInfo = activeManualMatch
+        ? activeManualMatch.referrer
+        : queryMatchedValid && queryReferralRes?.data
+          ? {
+                id: queryReferralRes.data.referrerId,
+                name: queryReferralRes.data.referrerName,
+            }
+          : null;
+
+    const referralStatus = activeManualMatch
+        ? activeManualMatch.status
+        : Boolean(queryReferralCode) && normalizedInputReferral === queryReferralCode
+          ? isValidatingQueryReferral
+              ? isBn
+                  ? "কোড যাচাই করা হচ্ছে..."
+                  : "Checking code..."
+              : queryMatchedValid && queryReferralRes?.data
+                ? isBn
+                    ? `${queryReferralRes.data.referrerName} দ্বারা আমন্ত্রিত`
+                    : `Invited by ${queryReferralRes.data.referrerName}`
+                : isQueryReferralError || (queryReferralRes && !queryReferralRes.data?.valid)
+                  ? isBn
+                      ? "মেয়াদোত্তীর্ণ বা ভুল রেফারেল কোড"
+                      : "Invalid or expired referral code"
+                  : null
+          : null;
 
     // Image upload handler with client-side compression
     const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -140,20 +214,38 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
 
     // Validate referral code
     const handleCheckReferral = async () => {
-        if (!referralCodeValue.trim()) return;
-        setReferralStatus(isBn ? "কোড যাচাই করা হচ্ছে..." : "Checking code...");
+        const cleanCode = referralCodeValue.trim().toUpperCase();
+        if (!cleanCode) return;
+        setManualReferralResult({
+            code: cleanCode,
+            referrer: null,
+            status: isBn ? "কোড যাচাই করা হচ্ছে..." : "Checking code...",
+        });
         try {
-            const res = await triggerValidateReferral(referralCodeValue.trim()).unwrap();
+            const res = await triggerValidateReferral(cleanCode).unwrap();
             if (res.data?.valid) {
-                setReferrerInfo({ id: res.data.referrerId, name: res.data.referrerName });
-                setReferralStatus(isBn ? `${res.data.referrerName} দ্বারা আমন্ত্রিত` : `Invited by ${res.data.referrerName}`);
+                setManualReferralResult({
+                    code: cleanCode,
+                    referrer: { id: res.data.referrerId, name: res.data.referrerName },
+                    status: isBn
+                        ? `${res.data.referrerName} দ্বারা আমন্ত্রিত`
+                        : `Invited by ${res.data.referrerName}`,
+                });
             } else {
-                setReferrerInfo(null);
-                setReferralStatus(isBn ? "ভুল রেফারেল কোড" : "Invalid referral code");
+                setManualReferralResult({
+                    code: cleanCode,
+                    referrer: null,
+                    status: isBn ? "ভুল রেফারেল কোড" : "Invalid referral code",
+                });
             }
         } catch {
-            setReferrerInfo(null);
-            setReferralStatus(isBn ? "মেয়াদোত্তীর্ণ বা ভুল রেফারেল কোড" : "Invalid or expired referral code");
+            setManualReferralResult({
+                code: cleanCode,
+                referrer: null,
+                status: isBn
+                    ? "মেয়াদোত্তীর্ণ বা ভুল রেফারেল কোড"
+                    : "Invalid or expired referral code",
+            });
         }
     };
 
@@ -177,7 +269,7 @@ export const RegisterForm = ({ onSuccess, redirectUrl = "/" }: RegisterFormProps
                 role: "USER",
                 presentAddress: address,
                 permanentAddress: address,
-                referredBy: referrerInfo?.id || data.referralCode?.trim() || undefined,
+                referralCode: data.referralCode?.trim().toUpperCase() || undefined,
             }).unwrap();
 
             if (res.data?.user) {

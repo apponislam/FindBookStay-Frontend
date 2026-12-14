@@ -137,8 +137,12 @@ export const SessionSyncProvider: React.FC = () => {
                     <div
                         key={toast.id}
                         role="status"
-                        className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-2xl border shadow-xl backdrop-blur-md animate-in fade-in slide-in-from-top-2 duration-200 ${
-                            isWarningOrError ? "bg-amber-500/15 border-amber-500/40 text-amber-950 dark:bg-slate-900/95 dark:text-amber-200" : isSuccess ? "bg-emerald-500/15 border-emerald-500/40 text-emerald-950 dark:bg-slate-900/95 dark:text-emerald-200" : "bg-surface/95 border-border text-foreground"
+                        className={`pointer-events-auto flex items-start gap-2.5 p-3.5 rounded-2xl border shadow-2xl animate-in fade-in slide-in-from-top-2 duration-200 ${
+                            isWarningOrError
+                                ? "bg-amber-50 border-amber-300 text-amber-950 dark:bg-slate-900 dark:border-amber-500/40 dark:text-amber-200"
+                                : isSuccess
+                                  ? "bg-emerald-50 border-emerald-300 text-emerald-950 dark:bg-slate-900 dark:border-emerald-500/40 dark:text-emerald-200"
+                                  : "bg-white border-border text-slate-900 dark:bg-slate-900 dark:border-slate-700 dark:text-slate-100"
                         }`}
                     >
                         {isWarningOrError ? <AlertTriangle className="size-4 text-amber-500 shrink-0 mt-0.5" /> : isSuccess ? <CheckCircle2 className="size-4 text-emerald-500 shrink-0 mt-0.5" /> : <Info className="size-4 text-primary shrink-0 mt-0.5" />}
